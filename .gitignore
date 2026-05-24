@@ -1,0 +1,67 @@
+# ==============================================================================
+# AI PDF Summarizer — Custom Git Ignore
+# ==============================================================================
+
+# --- Sensitive Environment Files ---
+# Never commit your active secrets to GitHub!
+.env
+.env.local
+.env.*.local
+
+# --- Python Generated Files & Caches ---
+# Compiled bytecode is machine-specific and generated on execution.
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# --- Virtual Environments ---
+# Re-created dynamically during setup via requirements.txt
+.venv/
+venv/
+env/
+ENV/
+bin/
+lib/
+include/
+share/
+
+# --- Streamlit Configurations & Secrets ---
+# Exclude local Streamlit configuration adjustments or local credential storages
+.streamlit/config.toml
+.streamlit/secrets.toml
+
+# --- Application Temporary Files ---
+# Temporary PDF writes, uploads, or OCR text cache files
+temp_*/
+tmp/
+*.log
+
+# --- IDEs & Text Editors ---
+# Prevent IDE workspace configurations from polluting teammate editor settings
+.vscode/
+.idea/
+.fleet/
+.history/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*~
+
+# --- Operating System Junk ---
+# Metadata files created by Windows & macOS window managers
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini

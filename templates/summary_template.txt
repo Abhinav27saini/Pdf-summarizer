@@ -1,0 +1,4 @@
+Summary Report Template
+========================
+This file is used as a reference layout for TXT exports.
+The actual formatting is handled by utils/export_utils.py.
