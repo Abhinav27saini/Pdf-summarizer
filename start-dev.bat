@@ -44,39 +44,39 @@ if not exist ".env" (
     copy .env.example .env >nul
     set "need_key=1"
 ) else (
-    :: Check if OPENAI_API_KEY is blank or placeholder
+    rem Check if OPENAI_API_KEY is blank or placeholder
     set "api_key_configured=0"
     for /f "usebackq tokens=1,2 delims==" %%A in (".env") do (
         set "key=%%A"
         set "val=%%B"
-        :: Strip leading/trailing spaces
+        rem Strip leading/trailing spaces
         for /f "tokens=* delims= " %%x in ("!key!") do set "key=%%x"
-        if "!key!"=="OPENAI_API_KEY" (
-            if not "!val!"="" (
-                if not "!val!"=="sk-your-openai-api-key-here" (
+        if "!key!" == "OPENAI_API_KEY" (
+            if not "!val!" == "" (
+                if not "!val!" == "sk-your-openai-api-key-here" (
                     set "api_key_configured=1"
                 )
             )
         )
     )
-    if "!api_key_configured!"=="0" (
+    if "!api_key_configured!" == "0" (
         set "need_key=1"
     )
 )
 
-if "!need_key!"=="1" (
+if "!need_key!" == "1" (
     echo.
     echo ======================================================================
     echo   [ACTION REQUIRED] API KEY CONFIGURATION
     echo ======================================================================
     echo An OpenAI API Key is required for the summarizer features to work.
-    echo Please enter your OpenAI API Key (starts with sk-):
+    echo Please enter your OpenAI API Key [starts with sk-]:
     set /p user_key=""
     
-    :: Clean quotes if any
+    rem Clean quotes if any
     set "user_key=!user_key:"=!"
     
-    :: Write to .env
+    rem Write to .env
     (
         echo # AI PDF Summarizer — Environment Variables
         echo OPENAI_API_KEY=!user_key!
@@ -87,12 +87,12 @@ if "!need_key!"=="1" (
     echo [✓] API Key written to .env.
     echo.
 ) else (
-    echo [✓] Environment configuration file (.env) detected and configured.
+    echo [✓] Environment configuration file [.env] detected and configured.
 )
 
 :: 3. Setup Virtual Environment
 if not exist ".venv" (
-    echo [INFO] Creating Python virtual environment (.venv)...
+    echo [INFO] Creating Python virtual environment - .venv ...
     python -m venv .venv
     if %errorlevel% neq 0 (
         echo [ERROR] Failed to create virtual environment.
@@ -118,11 +118,11 @@ echo [✓] Dependencies successfully installed.
 echo [INFO] Validating required ports...
 netstat -o -an | findstr :8000 | findstr LISTENING >nul
 if %errorlevel% equ 0 (
-    echo [WARNING] Port 8000 (FastAPI default) is currently occupied.
+    echo [WARNING] Port 8000 [FastAPI default] is currently occupied.
 )
 netstat -o -an | findstr :8501 | findstr LISTENING >nul
 if %errorlevel% equ 0 (
-    echo [WARNING] Port 8501 (Streamlit default) is currently occupied.
+    echo [WARNING] Port 8501 [Streamlit default] is currently occupied.
 )
 
 :: 6. Launch Configuration Selection
@@ -135,11 +135,11 @@ echo 2) Standalone Direct Mode (Launches Streamlit UI only)
 echo.
 set /p mode_selection="Select mode (1 or 2, default is 1): "
 
-if "%mode_selection%"=="" set mode_selection=1
+if "%mode_selection%" == "" set mode_selection=1
 
-if "%mode_selection%"=="1" (
+if "%mode_selection%" == "1" (
     echo [INFO] Starting FastAPI Backend on http://localhost:8000...
-    :: Launch Backend in separate cmd window
+    rem Launch Backend in separate cmd window
     start "AI PDF Summarizer Backend (FastAPI)" cmd /k "title FastAPI Backend && call .venv\Scripts\activate.bat && python main.py"
     
     echo [INFO] Waiting for FastAPI Backend to initialize...
