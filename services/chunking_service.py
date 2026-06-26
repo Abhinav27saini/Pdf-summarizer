@@ -10,7 +10,7 @@ Token-aware text chunking that:
 
 import re
 import logging
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -101,9 +101,9 @@ def chunk_text(
 
     paragraphs = split_into_paragraphs(text)
     chunks: List[str] = []
-    current_chunk_parts: List[str] = []
+    # Store tuples of (text_part, token_count) to avoid redundant token counting
+    current_chunk_parts: List[Tuple[str, int]] = []
     current_tokens = 0
-    overlap_buffer: List[str] = []
 
     for para in paragraphs:
         para_tokens = count_tokens(para, tokenizer)
@@ -116,63 +116,58 @@ def chunk_text(
 
                 if current_tokens + sent_tokens > chunk_tokens and current_chunk_parts:
                     # Finalize current chunk
-                    chunk_text_str = "\n\n".join(current_chunk_parts)
+                    chunk_text_str = "\n\n".join(p for p, _ in current_chunk_parts)
                     chunks.append(chunk_text_str)
                     logger.debug(f"Chunk {len(chunks)}: {current_tokens} tokens")
 
                     # Build overlap buffer from the end of the current chunk
-                    overlap_buffer = _build_overlap_buffer(
-                        current_chunk_parts, overlap_tokens, tokenizer
+                    current_chunk_parts, current_tokens = _build_overlap_buffer(
+                        current_chunk_parts, overlap_tokens
                     )
-                    current_chunk_parts = overlap_buffer.copy()
-                    current_tokens = sum(count_tokens(p, tokenizer) for p in current_chunk_parts)
 
-                current_chunk_parts.append(sent)
+                current_chunk_parts.append((sent, sent_tokens))
                 current_tokens += sent_tokens
         else:
             # Normal paragraph
             if current_tokens + para_tokens > chunk_tokens and current_chunk_parts:
                 # Finalize current chunk
-                chunk_text_str = "\n\n".join(current_chunk_parts)
+                chunk_text_str = "\n\n".join(p for p, _ in current_chunk_parts)
                 chunks.append(chunk_text_str)
                 logger.debug(f"Chunk {len(chunks)}: {current_tokens} tokens")
 
                 # Build overlap from end of current chunk
-                overlap_buffer = _build_overlap_buffer(
-                    current_chunk_parts, overlap_tokens, tokenizer
+                current_chunk_parts, current_tokens = _build_overlap_buffer(
+                    current_chunk_parts, overlap_tokens
                 )
-                current_chunk_parts = overlap_buffer.copy()
-                current_tokens = sum(count_tokens(p, tokenizer) for p in current_chunk_parts)
 
-            current_chunk_parts.append(para)
+            current_chunk_parts.append((para, para_tokens))
             current_tokens += para_tokens
 
     # Add remaining text as final chunk
     if current_chunk_parts:
-        chunks.append("\n\n".join(current_chunk_parts))
+        chunks.append("\n\n".join(p for p, _ in current_chunk_parts))
 
     logger.info(f"Created {len(chunks)} chunks from {total_tokens} tokens")
     return chunks
 
 
 def _build_overlap_buffer(
-    parts: List[str], overlap_tokens: int, tokenizer
-) -> List[str]:
+    parts: List[Tuple[str, int]], overlap_tokens: int
+) -> Tuple[List[Tuple[str, int]], int]:
     """
     Take the last N tokens' worth of content from `parts` for overlap.
-    Returns a list of parts that together fit within `overlap_tokens`.
+    Returns a tuple of (buffer list, total buffer tokens) that fits within `overlap_tokens`.
     """
     buffer = []
     token_count = 0
 
-    for part in reversed(parts):
-        pt = count_tokens(part, tokenizer)
+    for part, pt in reversed(parts):
         if token_count + pt > overlap_tokens:
             break
-        buffer.insert(0, part)
+        buffer.insert(0, (part, pt))
         token_count += pt
 
-    return buffer
+    return buffer, token_count
 
 
 def estimate_chunks(text: str, chunk_tokens: int = DEFAULT_CHUNK_TOKENS) -> int:
