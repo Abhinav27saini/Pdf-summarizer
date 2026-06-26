@@ -1,0 +1,3 @@
+## 2024-06-25 - Redundant token counting during chunk overlaps
+**Learning:** Found a specific codebase performance anti-pattern in `services/chunking_service.py`. When text paragraphs or sentences were added to a chunk or when an overlap buffer was built, the code was repeatedly calling `count_tokens` on the same strings. Since `chunk_text` calls `tiktoken.encode` inside `count_tokens`, doing this on overlapping windows over and over resulted in unnecessary recalculations and quadratic time growth for chunk processing.
+**Action:** Always memoize expensive tokenization checks (or similar length checks) during text processing operations by pairing the string part with its already-computed token length in a tuple: `(part_text, token_count)`.
