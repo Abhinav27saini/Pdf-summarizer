@@ -30,6 +30,8 @@ import io
 import hashlib
 from typing import Dict, Any, List, Optional
 
+import html
+
 import streamlit as st
 from dotenv import load_dotenv
 
@@ -608,7 +610,7 @@ def bullet_list_html(items: List[str]) -> str:
     if not items:
         return "<p style='color:#555;font-style:italic'>No items found.</p>"
     items_html = "".join(
-        f'<li class="bullet-item"><span class="bullet-dot">▸</span><span>{item}</span></li>'
+        f'<li class="bullet-item"><span class="bullet-dot">▸</span><span>{html.escape(str(item))}</span></li>'
         for item in items
     )
     return f'<ul class="bullet-list">{items_html}</ul>'
@@ -618,21 +620,21 @@ def insight_list_html(items: List[str]) -> str:
     """Build an HTML insight list with numbered circles."""
     if not items:
         return "<p style='color:#555;font-style:italic'>No insights found.</p>"
-    html = ""
+    html_output = ""
     for i, item in enumerate(items, 1):
-        html += f"""
+        html_output += f"""
         <div class="insight-item">
           <div class="insight-num">{i}</div>
-          <span>{item}</span>
+          <span>{html.escape(str(item))}</span>
         </div>"""
-    return html
+    return html_output
 
 
 def keyword_pills_html(keywords: List[str]) -> str:
     """Build keyword pills HTML."""
     if not keywords:
         return "<p style='color:#555;font-style:italic'>No keywords extracted.</p>"
-    pills = "".join(f'<span class="keyword-pill">{kw}</span>' for kw in keywords)
+    pills = "".join(f'<span class="keyword-pill">{html.escape(str(kw))}</span>' for kw in keywords)
     return f'<div class="keyword-container">{pills}</div>'
 
 
@@ -640,14 +642,14 @@ def action_items_html(items: List[str]) -> str:
     """Build action items HTML."""
     if not items:
         return "<p style='color:#9ba3c0;font-style:italic'>No action items identified in this document.</p>"
-    html = ""
+    html_output = ""
     for item in items:
-        html += f"""
+        html_output += f"""
         <div class="action-item">
           <span class="action-check">☑</span>
-          <span>{item}</span>
+          <span>{html.escape(str(item))}</span>
         </div>"""
-    return html
+    return html_output
 
 
 def stats_bar_html(data: Dict[str, Any]) -> str:
@@ -663,8 +665,8 @@ def stats_bar_html(data: Dict[str, Any]) -> str:
     chips = "".join(
         f"""<div class="stat-chip">
               <span class="stat-icon">{icon}</span>
-              <span class="stat-label">{label}:</span>
-              <span class="stat-value">{value}</span>
+              <span class="stat-label">{html.escape(label)}:</span>
+              <span class="stat-value">{html.escape(value)}</span>
             </div>"""
         for icon, label, value in stats
     )
@@ -971,21 +973,22 @@ def render_summary(data: Dict[str, Any]):
     ])
 
     with tab1:
+        concise = data.get('concise_summary', 'No summary available.')
         st.markdown(
             card_html(
                 "📌", "Concise Summary",
-                f"<p>{data.get('concise_summary', 'No summary available.')}</p>",
+                f"<p>{html.escape(concise)}</p>",
                 "#6c63ff", "#48cae4",
             ),
             unsafe_allow_html=True,
         )
-        _copy_button("concise_copy", data.get("concise_summary", ""))
+        _copy_button("concise_copy", concise)
 
     with tab2:
         detailed = data.get("detailed_summary", "No detailed summary available.")
         # Split into paragraphs for better display
         paras = [p.strip() for p in detailed.split("\n\n") if p.strip()]
-        content_html = "".join(f"<p style='margin-bottom:0.9rem'>{p}</p>" for p in paras) or f"<p>{detailed}</p>"
+        content_html = "".join(f"<p style='margin-bottom:0.9rem'>{html.escape(p)}</p>" for p in paras) or f"<p>{html.escape(detailed)}</p>"
         st.markdown(
             card_html("📄", "Detailed Summary", content_html, "#48cae4", "#06d6a0"),
             unsafe_allow_html=True,
@@ -1031,7 +1034,7 @@ def render_summary(data: Dict[str, Any]):
 
 def _copy_button(key: str, text: str):
     """Render a copy-to-clipboard button using Streamlit + JS injection."""
-    escaped = text.replace("`", "\\`").replace("\\", "\\\\")
+    escaped = text.replace("\\", "\\\\").replace("`", "\\`").replace("</", "<\\/")
     copy_js = f"""
     <script>
     (function() {{
@@ -1087,17 +1090,18 @@ def render_chat(extracted_text: str, model: str):
     if st.session_state.chat_history:
         chat_html = '<div class="chat-container">'
         for msg in st.session_state.chat_history:
+            escaped_content = html.escape(msg["content"])
             if msg["role"] == "user":
                 chat_html += f"""
                 <div class="chat-message">
                   <div class="chat-avatar avatar-user">👤</div>
-                  <div class="chat-bubble user">{msg["content"]}</div>
+                  <div class="chat-bubble user">{escaped_content}</div>
                 </div>"""
             else:
                 chat_html += f"""
                 <div class="chat-message">
                   <div class="chat-avatar avatar-ai">🤖</div>
-                  <div class="chat-bubble">{msg["content"]}</div>
+                  <div class="chat-bubble">{escaped_content}</div>
                 </div>"""
         chat_html += "</div>"
         st.markdown(chat_html, unsafe_allow_html=True)
@@ -1204,7 +1208,7 @@ def main():
         # File info display
         col_info1, col_info2, col_info3, col_btn = st.columns([2, 1, 1, 1])
         with col_info1:
-            st.markdown(f"**📄 {uploaded_file.name}**", unsafe_allow_html=True)
+            st.markdown(f"**📄 {html.escape(uploaded_file.name)}**", unsafe_allow_html=True)
         with col_info2:
             st.caption(f"📦 {file_size_mb:.2f} MB")
         with col_info3:
