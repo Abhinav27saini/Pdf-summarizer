@@ -1,0 +1,3 @@
+## 2024-05-19 - Improved Copy Button and Disabled Export Button
+**Learning:** Found two UX enhancements: missing ARIA attributes on custom copy buttons and unhelpful disabled state on the PDF export button. Added `aria-label` and `title` to the copy button for screen readers and tooltips, and a `help` message to the disabled Streamlit button to guide users.
+**Action:** When implementing custom UI components using HTML in Streamlit (e.g., via `st.markdown(..., unsafe_allow_html=True)`), always remember to include standard accessibility attributes like `aria-label`. Similarly, disabled Streamlit buttons (`st.button(..., disabled=True)`) should always include a `help` parameter explaining *why* they are disabled.
