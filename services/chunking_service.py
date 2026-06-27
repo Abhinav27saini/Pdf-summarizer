@@ -20,16 +20,24 @@ DEFAULT_OVERLAP_TOKENS = 200   # Overlap between consecutive chunks
 DEFAULT_MODEL_ENCODING = "cl100k_base"  # GPT-4 / GPT-3.5-turbo compatible
 
 
+_TOKENIZER_CACHE = {}
+
 def get_tokenizer(encoding_name: str = DEFAULT_MODEL_ENCODING):
     """Load tiktoken encoder, falling back to word-count estimation."""
+    if encoding_name in _TOKENIZER_CACHE:
+        return _TOKENIZER_CACHE[encoding_name]
     try:
         import tiktoken
-        return tiktoken.get_encoding(encoding_name)
+        tokenizer = tiktoken.get_encoding(encoding_name)
+        _TOKENIZER_CACHE[encoding_name] = tokenizer
+        return tokenizer
     except ImportError:
         logger.warning("tiktoken not installed; using word-count fallback for chunking.")
+        _TOKENIZER_CACHE[encoding_name] = None
         return None
     except Exception as e:
         logger.warning(f"Could not load tiktoken encoder '{encoding_name}': {e}")
+        _TOKENIZER_CACHE[encoding_name] = None
         return None
 
 
@@ -121,11 +129,11 @@ def chunk_text(
                     logger.debug(f"Chunk {len(chunks)}: {current_tokens} tokens")
 
                     # Build overlap buffer from the end of the current chunk
-                    overlap_buffer = _build_overlap_buffer(
+                    overlap_buffer, overlap_tokens_count = _build_overlap_buffer(
                         current_chunk_parts, overlap_tokens, tokenizer
                     )
                     current_chunk_parts = overlap_buffer.copy()
-                    current_tokens = sum(count_tokens(p, tokenizer) for p in current_chunk_parts)
+                    current_tokens = overlap_tokens_count
 
                 current_chunk_parts.append(sent)
                 current_tokens += sent_tokens
@@ -138,11 +146,11 @@ def chunk_text(
                 logger.debug(f"Chunk {len(chunks)}: {current_tokens} tokens")
 
                 # Build overlap from end of current chunk
-                overlap_buffer = _build_overlap_buffer(
+                overlap_buffer, overlap_tokens_count = _build_overlap_buffer(
                     current_chunk_parts, overlap_tokens, tokenizer
                 )
                 current_chunk_parts = overlap_buffer.copy()
-                current_tokens = sum(count_tokens(p, tokenizer) for p in current_chunk_parts)
+                current_tokens = overlap_tokens_count
 
             current_chunk_parts.append(para)
             current_tokens += para_tokens
@@ -155,12 +163,16 @@ def chunk_text(
     return chunks
 
 
+from typing import Tuple
+
 def _build_overlap_buffer(
     parts: List[str], overlap_tokens: int, tokenizer
-) -> List[str]:
+) -> Tuple[List[str], int]:
     """
     Take the last N tokens' worth of content from `parts` for overlap.
-    Returns a list of parts that together fit within `overlap_tokens`.
+    Returns a tuple containing:
+      - A list of parts that together fit within `overlap_tokens`
+      - The total token count of those parts
     """
     buffer = []
     token_count = 0
@@ -172,7 +184,7 @@ def _build_overlap_buffer(
         buffer.insert(0, part)
         token_count += pt
 
-    return buffer
+    return buffer, token_count
 
 
 def estimate_chunks(text: str, chunk_tokens: int = DEFAULT_CHUNK_TOKENS) -> int:
