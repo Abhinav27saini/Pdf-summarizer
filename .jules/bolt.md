@@ -1,0 +1,3 @@
+## 2024-06-27 - Tokenizer Caching and O(n) Overlap Calculation
+**Learning:** `tiktoken.get_encoding` lookups, while internally cached by the library, still carry microsecond-level overhead that adds up noticeably in tight chunking loops (`test_bench12.py` showed ~150us vs ~0.3us for local caching). Additionally, recalculating token counts for text fragments previously added to the overlap buffer creates redundant iteration per chunk.
+**Action:** Always wrap heavy or repetitively instantiated library components (like tokenizers) in a module-level local cache. Maintain running counts (like `token_count` during overlap generation) to avoid O(n) recalculations, passing tuples back instead of running list comprehensions dynamically.
