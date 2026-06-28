@@ -795,7 +795,7 @@ def render_sidebar():
                 fn_short = fn if len(fn) <= 22 else fn[:19] + "..."
                 col1, col2 = st.columns([3, 1])
                 with col1:
-                    if st.button(f"📄 {fn_short}", key=f"hist_{i}", use_container_width=True):
+                    if st.button(f"📄 {fn_short}", key=f"hist_{i}", use_container_width=True, help=f"Load previous summary for {fn}"):
                         st.session_state.summary_result = entry.get("result")
                         st.session_state.current_filename = fn
                         st.session_state.extracted_text = entry.get("text", "")
@@ -803,7 +803,7 @@ def render_sidebar():
                 with col2:
                     st.caption(ts[11:16] if len(ts) > 11 else "")
 
-            if st.button("🗑️ Clear History", use_container_width=True):
+            if st.button("🗑️ Clear History", use_container_width=True, help="Permanently delete all summary history"):
                 st.session_state.history = []
                 st.rerun()
 
@@ -1041,7 +1041,11 @@ def _copy_button(key: str, text: str):
                 const btn = document.getElementById('{key}_btn');
                 if (btn) {{
                     btn.innerText = '✅ Copied!';
-                    setTimeout(() => btn.innerText = '📋 Copy', 2000);
+                    btn.setAttribute('aria-label', 'Copied to clipboard');
+                    setTimeout(() => {{
+                        btn.innerText = '📋 Copy';
+                        btn.setAttribute('aria-label', 'Copy to clipboard');
+                    }}, 2000);
                 }}
             }});
         }}
@@ -1052,7 +1056,7 @@ def _copy_button(key: str, text: str):
         }}, 300);
     }})();
     </script>
-    <button id="{key}_btn" style="
+    <button id="{key}_btn" aria-label="Copy to clipboard" title="Copy to clipboard" style="
         background: rgba(108,99,255,0.15);
         border: 1px solid rgba(108,99,255,0.3);
         color: #a89fff;
@@ -1111,9 +1115,9 @@ def render_chat(extracted_text: str, model: str):
         )
         col_send, col_clear = st.columns([2, 1])
         with col_send:
-            submitted = st.form_submit_button("Send 💬", use_container_width=True)
+            submitted = st.form_submit_button("Send 💬", use_container_width=True, help="Send your question to the AI")
         with col_clear:
-            clear = st.form_submit_button("Clear Chat 🗑️", use_container_width=True)
+            clear = st.form_submit_button("Clear Chat 🗑️", use_container_width=True, help="Clear the current conversation history")
 
     if clear:
         st.session_state.chat_history = []
@@ -1210,7 +1214,7 @@ def main():
         with col_info3:
             st.caption(f"🔑 {file_hash[:8]}...")
         with col_btn:
-            summarize_clicked = st.button("✨ Summarize", use_container_width=True)
+            summarize_clicked = st.button("✨ Summarize", use_container_width=True, help="Generate an AI summary of this PDF")
 
         # Validate on upload
         from utils.file_utils import validate_pdf_file
@@ -1308,8 +1312,8 @@ def main():
     elif uploaded_file is None:
         # Empty state
         st.markdown("""
-        <div style="text-align:center;padding:4rem 2rem;opacity:0.5">
-          <div style="font-size:5rem">📄</div>
+        <div role="region" aria-label="Upload prompt" style="text-align:center;padding:4rem 2rem;opacity:0.5">
+          <div aria-hidden="true" style="font-size:5rem">📄</div>
           <p style="font-size:1.1rem;margin-top:1rem;color:#9ba3c0">Upload a PDF to get started</p>
           <p style="font-size:0.88rem;color:#666">Supports text-based and scanned PDFs · Up to 20 MB</p>
         </div>
