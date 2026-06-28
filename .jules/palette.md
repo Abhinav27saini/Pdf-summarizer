@@ -1,0 +1,3 @@
+## 2024-05-18 - Enhance Custom Streamlit Interactive Buttons with Accessibility
+**Learning:** Streamlit’s native widgets have limited a11y out of the box. Using `st.button(help=...)` provides native browser tooltips. However, for custom raw HTML injections using `st.markdown(..., unsafe_allow_html=True)` (like custom copy-to-clipboard buttons or empty states), ARIA roles and labels must be added explicitly (`aria-label`, `role="region"`, `aria-hidden="true"`). Without `aria-hidden="true"`, screen readers attempt to uselessly read large visual emojis out loud.
+**Action:** Always add native `help` strings to Streamlit components, and explicitly write proper `aria-*` tags when creating components using raw HTML injects in Streamlit apps.
