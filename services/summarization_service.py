@@ -60,14 +60,21 @@ class SummaryResult:
 # OpenAI client helper
 # ---------------------------------------------------------------------------
 
+_cached_client = None
+
 def _get_openai_client():
     """Return an AsyncOpenAI client using the API key from env."""
+    global _cached_client
+    if _cached_client is not None:
+        return _cached_client
+
     try:
         from openai import AsyncOpenAI
         api_key = os.getenv("OPENAI_API_KEY", "")
         if not api_key:
             raise ValueError("OPENAI_API_KEY is not set in the environment.")
-        return AsyncOpenAI(api_key=api_key)
+        _cached_client = AsyncOpenAI(api_key=api_key)
+        return _cached_client
     except ImportError:
         raise RuntimeError("openai package is not installed. Run: pip install openai")
 
