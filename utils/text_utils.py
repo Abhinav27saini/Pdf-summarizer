@@ -12,6 +12,11 @@ import logging
 logger = logging.getLogger(__name__)
 
 
+# Pre-compile regular expressions for faster text sanitization
+_CONTROL_CHAR_RE = re.compile(r"[\x01-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_MULTIPLE_NEWLINES_RE = re.compile(r"\n{3,}")
+_MULTIPLE_SPACES_RE = re.compile(r"[ \t]{2,}")
+
 def sanitize_text(text: str) -> str:
     """
     Clean and sanitize extracted text:
@@ -30,7 +35,7 @@ def sanitize_text(text: str) -> str:
     text = unicodedata.normalize("NFC", text)
 
     # Remove non-printable control characters (except newlines and tabs)
-    text = re.sub(r"[\x01-\x08\x0b\x0c\x0e-\x1f\x7f]", "", text)
+    text = _CONTROL_CHAR_RE.sub("", text)
 
     # Fix common PDF encoding artifacts: ligatures, special dashes, quotes
     replacements = {
@@ -46,13 +51,14 @@ def sanitize_text(text: str) -> str:
         "\u00a0": " ",    # non-breaking space
     }
     for bad, good in replacements.items():
-        text = text.replace(bad, good)
+        if bad in text:
+            text = text.replace(bad, good)
 
     # Collapse more than 3 consecutive newlines to 2
-    text = re.sub(r"\n{3,}", "\n\n", text)
+    text = _MULTIPLE_NEWLINES_RE.sub("\n\n", text)
 
     # Collapse multiple spaces (but preserve newlines)
-    text = re.sub(r"[ \t]{2,}", " ", text)
+    text = _MULTIPLE_SPACES_RE.sub(" ", text)
 
     # Strip trailing whitespace on each line
     lines = [line.rstrip() for line in text.splitlines()]
@@ -94,12 +100,21 @@ def detect_language_hint(text: str) -> str:
 
     sample = text[:2000]
 
-    # Count character ranges
-    cjk_count = sum(1 for c in sample if "\u4e00" <= c <= "\u9fff")
-    latin_count = sum(1 for c in sample if c.isalpha() and ord(c) < 256)
-    arabic_count = sum(1 for c in sample if "\u0600" <= c <= "\u06ff")
-    cyrillic_count = sum(1 for c in sample if "\u0400" <= c <= "\u04ff")
-    devanagari_count = sum(1 for c in sample if "\u0900" <= c <= "\u097f")
+    # Count character ranges in a single pass to avoid multiple loop overheads
+    cjk_count = 0
+    arabic_count = 0
+    cyrillic_count = 0
+    devanagari_count = 0
+
+    for c in sample:
+        if "\u4e00" <= c <= "\u9fff":
+            cjk_count += 1
+        elif "\u0600" <= c <= "\u06ff":
+            arabic_count += 1
+        elif "\u0400" <= c <= "\u04ff":
+            cyrillic_count += 1
+        elif "\u0900" <= c <= "\u097f":
+            devanagari_count += 1
 
     total = max(len(sample), 1)
 
