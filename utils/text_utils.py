@@ -83,6 +83,13 @@ def word_count(text: str) -> int:
     return len(text.split())
 
 
+# Pre-compiled regexes for language detection (performance optimization)
+_CJK_RE = re.compile(r'[\u4e00-\u9fff]')
+_LATIN_RE = re.compile(r'[a-zA-Z\xc0-\xd6\xd8-\xf6\xf8-\xff]')
+_ARABIC_RE = re.compile(r'[\u0600-\u06ff]')
+_CYRILLIC_RE = re.compile(r'[\u0400-\u04ff]')
+_DEVANAGARI_RE = re.compile(r'[\u0900-\u097f]')
+
 def detect_language_hint(text: str) -> str:
     """
     Simple heuristic language detection based on character sets.
@@ -94,12 +101,12 @@ def detect_language_hint(text: str) -> str:
 
     sample = text[:2000]
 
-    # Count character ranges
-    cjk_count = sum(1 for c in sample if "\u4e00" <= c <= "\u9fff")
-    latin_count = sum(1 for c in sample if c.isalpha() and ord(c) < 256)
-    arabic_count = sum(1 for c in sample if "\u0600" <= c <= "\u06ff")
-    cyrillic_count = sum(1 for c in sample if "\u0400" <= c <= "\u04ff")
-    devanagari_count = sum(1 for c in sample if "\u0900" <= c <= "\u097f")
+    # Count character ranges using regex (faster than generator expressions)
+    cjk_count = len(_CJK_RE.findall(sample))
+    latin_count = len(_LATIN_RE.findall(sample))
+    arabic_count = len(_ARABIC_RE.findall(sample))
+    cyrillic_count = len(_CYRILLIC_RE.findall(sample))
+    devanagari_count = len(_DEVANAGARI_RE.findall(sample))
 
     total = max(len(sample), 1)
 
