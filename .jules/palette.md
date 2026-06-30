@@ -1,0 +1,3 @@
+## 2024-05-15 - Managing Screen Reader Noise in Streamlit
+**Learning:** Custom HTML wrappers in Streamlit containing decorative emojis or visual elements (like `card-icon`, `bullet-dot`, `insight-num`, etc.) create unnecessary noise for screen readers. Native Streamlit widgets don't automatically provide sufficient ARIA attributes for custom HTML injections.
+**Action:** Always add `aria-hidden="true"` to decorative elements and ensure interactive custom HTML components (like copy buttons) have explicit `aria-label` and `title` attributes when using `unsafe_allow_html=True`.
