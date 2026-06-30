@@ -596,7 +596,7 @@ def card_html(icon: str, title: str, content_html: str, accent_start: str = "#6c
     return f"""
     <div class="summary-card fade-in-up" style="--card-accent-start:{accent_start}; --card-accent-end:{accent_end}">
       <div class="card-header">
-        <span class="card-icon">{icon}</span>
+        <span class="card-icon" aria-hidden="true">{icon}</span>
         <h3 class="card-title">{title}</h3>
       </div>
       <div class="card-content">{content_html}</div>
@@ -608,7 +608,7 @@ def bullet_list_html(items: List[str]) -> str:
     if not items:
         return "<p style='color:#555;font-style:italic'>No items found.</p>"
     items_html = "".join(
-        f'<li class="bullet-item"><span class="bullet-dot">▸</span><span>{item}</span></li>'
+        f'<li class="bullet-item"><span class="bullet-dot" aria-hidden="true">▸</span><span>{item}</span></li>'
         for item in items
     )
     return f'<ul class="bullet-list">{items_html}</ul>'
@@ -622,7 +622,7 @@ def insight_list_html(items: List[str]) -> str:
     for i, item in enumerate(items, 1):
         html += f"""
         <div class="insight-item">
-          <div class="insight-num">{i}</div>
+          <div class="insight-num" aria-hidden="true">{i}</div>
           <span>{item}</span>
         </div>"""
     return html
@@ -644,7 +644,7 @@ def action_items_html(items: List[str]) -> str:
     for item in items:
         html += f"""
         <div class="action-item">
-          <span class="action-check">☑</span>
+          <span class="action-check" aria-hidden="true">☑</span>
           <span>{item}</span>
         </div>"""
     return html
@@ -662,13 +662,13 @@ def stats_bar_html(data: Dict[str, Any]) -> str:
     ]
     chips = "".join(
         f"""<div class="stat-chip">
-              <span class="stat-icon">{icon}</span>
+              <span class="stat-icon" aria-hidden="true">{icon}</span>
               <span class="stat-label">{label}:</span>
               <span class="stat-value">{value}</span>
             </div>"""
         for icon, label, value in stats
     )
-    return f'<div class="stats-bar">{chips}</div>'
+    return f'<div class="stats-bar" role="group" aria-label="Document Statistics">{chips}</div>'
 
 
 def run_async(coro):
@@ -1052,7 +1052,7 @@ def _copy_button(key: str, text: str):
         }}, 300);
     }})();
     </script>
-    <button id="{key}_btn" style="
+    <button id="{key}_btn" aria-label="Copy to clipboard" title="Copy to clipboard" style="
         background: rgba(108,99,255,0.15);
         border: 1px solid rgba(108,99,255,0.3);
         color: #a89fff;
@@ -1090,13 +1090,13 @@ def render_chat(extracted_text: str, model: str):
             if msg["role"] == "user":
                 chat_html += f"""
                 <div class="chat-message">
-                  <div class="chat-avatar avatar-user">👤</div>
+                  <div class="chat-avatar avatar-user" aria-hidden="true">👤</div>
                   <div class="chat-bubble user">{msg["content"]}</div>
                 </div>"""
             else:
                 chat_html += f"""
                 <div class="chat-message">
-                  <div class="chat-avatar avatar-ai">🤖</div>
+                  <div class="chat-avatar avatar-ai" aria-hidden="true">🤖</div>
                   <div class="chat-bubble">{msg["content"]}</div>
                 </div>"""
         chat_html += "</div>"
@@ -1309,7 +1309,7 @@ def main():
         # Empty state
         st.markdown("""
         <div style="text-align:center;padding:4rem 2rem;opacity:0.5">
-          <div style="font-size:5rem">📄</div>
+          <div style="font-size:5rem" aria-hidden="true">📄</div>
           <p style="font-size:1.1rem;margin-top:1rem;color:#9ba3c0">Upload a PDF to get started</p>
           <p style="font-size:0.88rem;color:#666">Supports text-based and scanned PDFs · Up to 20 MB</p>
         </div>
