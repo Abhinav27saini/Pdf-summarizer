@@ -1,0 +1,3 @@
+## 2024-05-24 - Streamlit Tooltips and ARIA Labels
+**Learning:** Native Streamlit components (`st.button`, `st.toggle`, etc.) lack strong out-of-the-box accessibility support like explicit ARIA properties but they do accept a `help` parameter that acts as a tooltip (and sometimes sets a `title` attribute). Custom HTML components via `unsafe_allow_html=True` require manual injection of accessibility attributes like `aria-label`.
+**Action:** When working in Streamlit, always use the `help` parameter for native interactive widgets to provide context, and explicitly add `aria-label` or `aria-hidden` attributes to any raw HTML blocks injected into the UI.
