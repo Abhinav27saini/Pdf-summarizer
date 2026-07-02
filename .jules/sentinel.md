@@ -1,0 +1,4 @@
+## 2024-05-24 - Cross-Site Scripting (XSS) in Streamlit `st.markdown` with `unsafe_allow_html=True`
+**Vulnerability:** The application was using `st.markdown(f"**📄 {uploaded_file.name}**", unsafe_allow_html=True)` to display the name of the uploaded file. If a user uploaded a file with a malicious name like `<script>alert(1)</script>.pdf`, the script would be executed by the browser because `unsafe_allow_html=True` bypasses Streamlit's default HTML escaping.
+**Learning:** In Streamlit, when `unsafe_allow_html=True` is used, any user-controlled data injected into the markdown string MUST be manually escaped using `html.escape()`.
+**Prevention:** Always sanitize user input (like filenames, text inputs, API responses) before inserting it into an `st.markdown` string when `unsafe_allow_html=True` is enabled. Use `html.escape()` from the standard library for this purpose.
