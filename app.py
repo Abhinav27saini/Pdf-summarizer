@@ -594,9 +594,9 @@ def inject_css():
 def card_html(icon: str, title: str, content_html: str, accent_start: str = "#6c63ff", accent_end: str = "#48cae4") -> str:
     """Build a summary card HTML block."""
     return f"""
-    <div class="summary-card fade-in-up" style="--card-accent-start:{accent_start}; --card-accent-end:{accent_end}">
+    <div class="summary-card fade-in-up" style="--card-accent-start:{accent_start}; --card-accent-end:{accent_end}" role="region" aria-label="{title}">
       <div class="card-header">
-        <span class="card-icon">{icon}</span>
+        <span class="card-icon" aria-hidden="true">{icon}</span>
         <h3 class="card-title">{title}</h3>
       </div>
       <div class="card-content">{content_html}</div>
@@ -608,7 +608,7 @@ def bullet_list_html(items: List[str]) -> str:
     if not items:
         return "<p style='color:#555;font-style:italic'>No items found.</p>"
     items_html = "".join(
-        f'<li class="bullet-item"><span class="bullet-dot">▸</span><span>{item}</span></li>'
+        f'<li class="bullet-item"><span class="bullet-dot" aria-hidden="true">▸</span><span>{item}</span></li>'
         for item in items
     )
     return f'<ul class="bullet-list">{items_html}</ul>'
@@ -618,14 +618,14 @@ def insight_list_html(items: List[str]) -> str:
     """Build an HTML insight list with numbered circles."""
     if not items:
         return "<p style='color:#555;font-style:italic'>No insights found.</p>"
-    html = ""
+    html_str = ""
     for i, item in enumerate(items, 1):
-        html += f"""
-        <div class="insight-item">
-          <div class="insight-num">{i}</div>
+        html_str += f"""
+        <div class="insight-item" role="listitem">
+          <div class="insight-num" aria-hidden="true">{i}</div>
           <span>{item}</span>
         </div>"""
-    return html
+    return f'<div role="list" aria-label="Key Insights">{html_str}</div>'
 
 
 def keyword_pills_html(keywords: List[str]) -> str:
@@ -1052,7 +1052,7 @@ def _copy_button(key: str, text: str):
         }}, 300);
     }})();
     </script>
-    <button id="{key}_btn" style="
+    <button id="{key}_btn" aria-label="Copy to clipboard" title="Copy to clipboard" style="
         background: rgba(108,99,255,0.15);
         border: 1px solid rgba(108,99,255,0.3);
         color: #a89fff;
@@ -1063,7 +1063,7 @@ def _copy_button(key: str, text: str):
         transition: all 0.2s ease;
         margin-top: 0.5rem;
         font-family: Inter, sans-serif;
-    ">📋 Copy</button>
+    "><span aria-hidden="true">📋</span> Copy</button>
     """
     st.markdown(copy_js, unsafe_allow_html=True)
 

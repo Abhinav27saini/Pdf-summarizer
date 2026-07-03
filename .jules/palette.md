@@ -1,0 +1,3 @@
+## 2024-05-24 - ARIA roles in Streamlit custom HTML components
+**Learning:** When using `st.markdown(..., unsafe_allow_html=True)` to create custom interactive or visual components like lists or cards, native Streamlit accessibility features don't apply. Custom HTML blocks must explicitly implement ARIA roles (like `role="region"`, `role="list"`, `role="listitem"`) and use `aria-hidden="true"` to hide decorative icons or emojis from screen readers to maintain a clean accessibility tree.
+**Action:** Always manually add appropriate `role` attributes and `aria-label`s to custom HTML containers, and remember to hide decorative text elements (like custom bullet points or emojis) with `aria-hidden="true"` when injecting raw HTML in Streamlit.
