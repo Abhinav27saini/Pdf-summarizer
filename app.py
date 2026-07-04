@@ -596,7 +596,7 @@ def card_html(icon: str, title: str, content_html: str, accent_start: str = "#6c
     return f"""
     <div class="summary-card fade-in-up" style="--card-accent-start:{accent_start}; --card-accent-end:{accent_end}">
       <div class="card-header">
-        <span class="card-icon">{icon}</span>
+        <span class="card-icon" aria-hidden="true">{icon}</span>
         <h3 class="card-title">{title}</h3>
       </div>
       <div class="card-content">{content_html}</div>
@@ -608,7 +608,7 @@ def bullet_list_html(items: List[str]) -> str:
     if not items:
         return "<p style='color:#555;font-style:italic'>No items found.</p>"
     items_html = "".join(
-        f'<li class="bullet-item"><span class="bullet-dot">▸</span><span>{item}</span></li>'
+        f'<li class="bullet-item"><span class="bullet-dot" aria-hidden="true">▸</span><span>{item}</span></li>'
         for item in items
     )
     return f'<ul class="bullet-list">{items_html}</ul>'
@@ -618,14 +618,14 @@ def insight_list_html(items: List[str]) -> str:
     """Build an HTML insight list with numbered circles."""
     if not items:
         return "<p style='color:#555;font-style:italic'>No insights found.</p>"
-    html = ""
+    html_str = ""
     for i, item in enumerate(items, 1):
-        html += f"""
+        html_str += f"""
         <div class="insight-item">
-          <div class="insight-num">{i}</div>
+          <div class="insight-num" aria-hidden="true">{i}</div>
           <span>{item}</span>
         </div>"""
-    return html
+    return html_str
 
 
 def keyword_pills_html(keywords: List[str]) -> str:
@@ -633,21 +633,21 @@ def keyword_pills_html(keywords: List[str]) -> str:
     if not keywords:
         return "<p style='color:#555;font-style:italic'>No keywords extracted.</p>"
     pills = "".join(f'<span class="keyword-pill">{kw}</span>' for kw in keywords)
-    return f'<div class="keyword-container">{pills}</div>'
+    return f'<div class="keyword-container" role="group" aria-label="Keywords">{pills}</div>'
 
 
 def action_items_html(items: List[str]) -> str:
     """Build action items HTML."""
     if not items:
         return "<p style='color:#9ba3c0;font-style:italic'>No action items identified in this document.</p>"
-    html = ""
+    html_str = ""
     for item in items:
-        html += f"""
+        html_str += f"""
         <div class="action-item">
-          <span class="action-check">☑</span>
+          <span class="action-check" aria-hidden="true">☑</span>
           <span>{item}</span>
         </div>"""
-    return html
+    return html_str
 
 
 def stats_bar_html(data: Dict[str, Any]) -> str:
@@ -662,13 +662,13 @@ def stats_bar_html(data: Dict[str, Any]) -> str:
     ]
     chips = "".join(
         f"""<div class="stat-chip">
-              <span class="stat-icon">{icon}</span>
+              <span class="stat-icon" aria-hidden="true">{icon}</span>
               <span class="stat-label">{label}:</span>
               <span class="stat-value">{value}</span>
             </div>"""
         for icon, label, value in stats
     )
-    return f'<div class="stats-bar">{chips}</div>'
+    return f'<div class="stats-bar" role="group" aria-label="Document Statistics">{chips}</div>'
 
 
 def run_async(coro):
@@ -795,7 +795,7 @@ def render_sidebar():
                 fn_short = fn if len(fn) <= 22 else fn[:19] + "..."
                 col1, col2 = st.columns([3, 1])
                 with col1:
-                    if st.button(f"📄 {fn_short}", key=f"hist_{i}", use_container_width=True):
+                    if st.button(f"📄 {fn_short}", key=f"hist_{i}", help=f"Load summary for {fn}", use_container_width=True):
                         st.session_state.summary_result = entry.get("result")
                         st.session_state.current_filename = fn
                         st.session_state.extracted_text = entry.get("text", "")
@@ -803,7 +803,7 @@ def render_sidebar():
                 with col2:
                     st.caption(ts[11:16] if len(ts) > 11 else "")
 
-            if st.button("🗑️ Clear History", use_container_width=True):
+            if st.button("🗑️ Clear History", help="Delete all document history", use_container_width=True):
                 st.session_state.history = []
                 st.rerun()
 
@@ -944,6 +944,7 @@ def render_summary(data: Dict[str, Any]):
         txt_bytes = export_as_txt_bytes(data, data.get("filename", "document.pdf"))
         st.download_button(
             label="📥 Download TXT",
+            help="Download the complete summary report as a plain text file",
             data=txt_bytes,
             file_name=f"summary_{data.get('filename', 'doc').replace('.pdf', '')}.txt",
             mime="text/plain",
@@ -955,13 +956,14 @@ def render_summary(data: Dict[str, Any]):
         if pdf_bytes:
             st.download_button(
                 label="📄 Download PDF",
+                help="Download the complete summary report as a styled PDF file",
                 data=pdf_bytes,
                 file_name=f"summary_{data.get('filename', 'doc').replace('.pdf', '')}_report.pdf",
                 mime="application/pdf",
                 use_container_width=True,
             )
         else:
-            st.button("📄 PDF Export (install fpdf2)", disabled=True, use_container_width=True)
+            st.button("📄 PDF Export (install fpdf2)", help="PDF export requires the fpdf2 package", disabled=True, use_container_width=True)
 
     st.markdown("<div class='custom-divider'></div>", unsafe_allow_html=True)
 
@@ -1052,7 +1054,7 @@ def _copy_button(key: str, text: str):
         }}, 300);
     }})();
     </script>
-    <button id="{key}_btn" style="
+    <button id="{key}_btn" aria-label="Copy to clipboard" style="
         background: rgba(108,99,255,0.15);
         border: 1px solid rgba(108,99,255,0.3);
         color: #a89fff;
@@ -1063,7 +1065,7 @@ def _copy_button(key: str, text: str):
         transition: all 0.2s ease;
         margin-top: 0.5rem;
         font-family: Inter, sans-serif;
-    ">📋 Copy</button>
+    "><span aria-hidden="true">📋</span> Copy</button>
     """
     st.markdown(copy_js, unsafe_allow_html=True)
 
@@ -1210,7 +1212,7 @@ def main():
         with col_info3:
             st.caption(f"🔑 {file_hash[:8]}...")
         with col_btn:
-            summarize_clicked = st.button("✨ Summarize", use_container_width=True)
+            summarize_clicked = st.button("✨ Summarize", help="Start analyzing and summarizing the uploaded document", use_container_width=True)
 
         # Validate on upload
         from utils.file_utils import validate_pdf_file
