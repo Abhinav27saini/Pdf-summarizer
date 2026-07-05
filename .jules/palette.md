@@ -1,0 +1,3 @@
+## 2024-07-05 - Custom Streamlit HTML Component Accessibility
+**Learning:** When using custom HTML in Streamlit via `st.markdown(..., unsafe_allow_html=True)`, native accessibility features (like those found in Streamlit's built-in widgets) are missing. Decorative elements (icons, dots, checkmarks) in custom HTML components lack screen reader context, and custom interactive elements like copy buttons require explicit `aria-label` attributes.
+**Action:** Always manually add `aria-hidden="true"` to purely decorative icons within custom HTML, and provide `aria-label` attributes for interactive HTML elements (like icon-only or functionally obscure buttons) to ensure screen readers can navigate and interpret the custom UI correctly.
