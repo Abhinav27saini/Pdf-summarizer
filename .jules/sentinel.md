@@ -1,0 +1,4 @@
+## 2024-05-24 - Streamlit XSS via unsafe_allow_html
+**Vulnerability:** Cross-Site Scripting (XSS) via `st.markdown(..., unsafe_allow_html=True)` injecting unsanitized data (e.g., chat, filenames, API output). Furthermore, JavaScript string interpolation vulnerability in `_copy_button` missing `$`, `\`, and ``` escaping.
+**Learning:** In Streamlit, `st.markdown` with `unsafe_allow_html=True` disables native protections. Additionally, when writing raw JS scripts in template strings, backslash encoding order is critical. Furthermore, variables named `html` shadow the standard library `html` module and need to be renamed before using `html.escape()`.
+**Prevention:** Always use `html.escape()` for user-controlled strings before inserting into HTML templates. Rename shadowing `html` local variables to `html_str`. Handle JavaScript interpolation blocks with explicit escaping of `${}`, backticks, and backslashes in correct order.
