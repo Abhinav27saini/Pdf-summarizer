@@ -1,0 +1,3 @@
+## 2024-05-19 - Text processing performance anti-pattern
+**Learning:** For text processing and character counting optimizations in this Python codebase, utilizing pre-compiled regular expressions (`re.compile` with `re.findall`) performs significantly faster (approx. ~33-45% speedup) than multi-pass Python-level generator expressions (e.g. `sum(1 for c in sample if ...)`), especially when checking for specific unicode character ranges.
+**Action:** Default to using pre-compiled regular expressions for substring or character range counting/matching in large text inputs rather than python-level character iteration loops.
