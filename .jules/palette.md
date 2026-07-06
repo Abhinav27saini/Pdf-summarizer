@@ -1,0 +1,3 @@
+## 2024-07-06 - Streamlit Custom HTML Accessibility
+**Learning:** Streamlit's native components lack robust out-of-the-box a11y support for complex layouts, and using `unsafe_allow_html=True` for custom UI components means accessibility must be entirely self-managed. Screen readers fail to parse interactive or decorative elements injected this way without explicit ARIA attributes.
+**Action:** Always manually add `aria-label`, `aria-hidden`, and `role` attributes to custom HTML structures (like summary cards and lists) in Streamlit apps. Use the `help` parameter for native interactive components to provide tooltips for better context.
