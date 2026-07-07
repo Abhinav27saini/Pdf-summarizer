@@ -1,0 +1,3 @@
+## 2024-05-24 - Pre-compiled Regex vs Multi-pass Generators for Character Counting
+**Learning:** For text processing and character counting in Python, using pre-compiled regular expressions (`re.compile` with `re.findall`) performs significantly faster (~2x) than multi-pass Python-level generator expressions (e.g., `sum(1 for c in text if condition)`). Also, standard strings should be used when compiling unicode ranges, not raw strings, so that the interpreter decodes the characters before passing them to the `re` module.
+**Action:** Use pre-compiled regexes for text classification/counting routines, ensuring standard strings for unicode range definitions, instead of Python-level iteration.
