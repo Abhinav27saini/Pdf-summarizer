@@ -1052,7 +1052,7 @@ def _copy_button(key: str, text: str):
         }}, 300);
     }})();
     </script>
-    <button id="{key}_btn" style="
+    <button id="{key}_btn" aria-label="Copy to clipboard" style="
         background: rgba(108,99,255,0.15);
         border: 1px solid rgba(108,99,255,0.3);
         color: #a89fff;
