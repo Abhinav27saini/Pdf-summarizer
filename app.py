@@ -803,7 +803,7 @@ def render_sidebar():
                 with col2:
                     st.caption(ts[11:16] if len(ts) > 11 else "")
 
-            if st.button("🗑️ Clear History", use_container_width=True):
+            if st.button("🗑️ Clear History", use_container_width=True, help="Permanently delete all summarization history"):
                 st.session_state.history = []
                 st.rerun()
 
@@ -961,7 +961,7 @@ def render_summary(data: Dict[str, Any]):
                 use_container_width=True,
             )
         else:
-            st.button("📄 PDF Export (install fpdf2)", disabled=True, use_container_width=True)
+            st.button("📄 PDF Export", disabled=True, use_container_width=True, help="PDF Export is currently unavailable. Install the fpdf2 package to enable this feature.")
 
     st.markdown("<div class='custom-divider'></div>", unsafe_allow_html=True)
 
@@ -1052,7 +1052,7 @@ def _copy_button(key: str, text: str):
         }}, 300);
     }})();
     </script>
-    <button id="{key}_btn" style="
+    <button id="{key}_btn" aria-label="Copy to clipboard" title="Copy to clipboard" style="
         background: rgba(108,99,255,0.15);
         border: 1px solid rgba(108,99,255,0.3);
         color: #a89fff;
