@@ -74,9 +74,14 @@ app = FastAPI(
 # ---------------------------------------------------------------------------
 # CORS — allow Streamlit frontend to call the API
 # ---------------------------------------------------------------------------
+# 🛡️ Sentinel: Fixed overly permissive CORS wildcard by using environment-based allowed origins.
+# Fallback to local Streamlit default port 8501 for development.
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "http://localhost:8501")
+allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",") if origin.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],   # Restrict in production
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
