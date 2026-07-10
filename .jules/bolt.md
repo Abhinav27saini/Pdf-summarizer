@@ -1,0 +1,3 @@
+## 2024-05-24 - Pre-compiled Regex over Python Iterators for Character Counting
+**Learning:** In this codebase, for text processing and character counting optimizations, pre-compiled regular expressions utilizing `sum(1 for _ in re.finditer())` are ~13% faster and more memory-efficient than both `len(re.findall())` and multi-pass Python-level generator expressions like `sum(1 for c in sample if condition)`. Also learned that standard strings (e.g. `"[a-zA-Z\u00AA...]"`) instead of raw strings (`r"..."`) must be used for compiling unicode range regexes so they decode correctly.
+**Action:** Always pre-compile regexes at the module level when performing repeated character counting over substrings. Use standard strings for unicode range regex declarations.
