@@ -1,0 +1,3 @@
+## 2024-07-10 - Adding Accessibility to Streamlit Components
+**Learning:** Native Streamlit components like `st.button` and `st.form_submit_button` can be made more accessible using the `help` parameter to provide tooltips, whereas custom HTML components injected via `unsafe_allow_html=True` (like custom copy buttons) require explicit ARIA attributes like `aria-label` for screen reader compatibility, as native Streamlit doesn't automatically wrap these with a11y support.
+**Action:** Always check both native Streamlit widgets for missing `help` properties and custom HTML strings for missing ARIA attributes when doing accessibility audits in Streamlit apps.
