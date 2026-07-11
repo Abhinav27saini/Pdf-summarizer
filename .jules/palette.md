@@ -1,0 +1,3 @@
+## 2026-07-11 - Streamlit Accessibility Attributes
+**Learning:** Native Streamlit interactive widgets (like `st.button`) lack robust out-of-the-box support for arbitrary ARIA attributes but support a `help` parameter that acts as a tooltip which improves accessibility context. However, for custom HTML components built using `st.markdown(..., unsafe_allow_html=True)`, accessibility attributes like `aria-label`, `title`, and `aria-hidden` must be explicitly added manually as there is no framework-level injection.
+**Action:** When working on Streamlit UIs in this app, always use the `help` parameter for native widgets to provide tooltips, and manually inject semantic ARIA attributes when authoring raw HTML strings for custom components.
