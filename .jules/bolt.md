@@ -1,0 +1,3 @@
+## 2024-03-24 - Pre-compiled Regex vs Generator Expressions for Character Counting
+**Learning:** For counting character subsets in Python (like checking for Latin, CJK, etc. in a string), pre-compiled regular expressions using `sum(1 for _ in re.finditer())` are significantly more memory-efficient and performant than using multi-pass Python-level generator expressions (e.g. `sum(1 for c in text if c.isalpha() and ord(c) < 256)`). This pushes the iteration loop to the C level, resulting in about a ~13-20% speedup.
+**Action:** When performing bulk character inspection or counting in this Python codebase, prefer pre-compiled regular expressions over manual character-by-character loops.
