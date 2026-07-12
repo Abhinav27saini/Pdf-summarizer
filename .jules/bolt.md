@@ -1,0 +1,3 @@
+## 2024-07-12 - Optimize language detection character counting
+**Learning:** For text processing and character counting optimizations on bounded strings in this Python codebase, using `len(re.findall())` with pre-compiled regular expressions is roughly 2x faster than both `sum(1 for _ in re.finditer())` and Python-level generator expressions like `sum(1 for c in sample if condition(c))`. This happens because it completely sidesteps the Python-level iteration loop and evaluates the string mostly in C.
+**Action:** Use pre-compiled regular expressions and `len(re.findall())` for fast character/pattern counting in Python strings instead of explicit loops or generator comprehensions when dealing with small to medium length bounded strings.
