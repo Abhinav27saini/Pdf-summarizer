@@ -1,0 +1,3 @@
+## 2024-05-24 - Custom Streamlit HTML ARIA Support
+**Learning:** Custom HTML components injected via Streamlit's `st.markdown(..., unsafe_allow_html=True)` lack native ARIA support out-of-the-box, unlike native Streamlit widgets. Decorative icons and emojis in custom components can disrupt screen readers if not properly hidden.
+**Action:** Always explicitly add `aria-hidden="true"` to decorative emojis/icons and ensure custom buttons have appropriate `aria-label` and `title` attributes when writing raw HTML components for Streamlit. When updating button text dynamically via JavaScript, modify `innerHTML` instead of `innerText` to preserve these `aria-hidden` spans.

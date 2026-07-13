@@ -596,7 +596,7 @@ def card_html(icon: str, title: str, content_html: str, accent_start: str = "#6c
     return f"""
     <div class="summary-card fade-in-up" style="--card-accent-start:{accent_start}; --card-accent-end:{accent_end}">
       <div class="card-header">
-        <span class="card-icon">{icon}</span>
+        <span class="card-icon" aria-hidden="true">{icon}</span>
         <h3 class="card-title">{title}</h3>
       </div>
       <div class="card-content">{content_html}</div>
@@ -1040,8 +1040,8 @@ def _copy_button(key: str, text: str):
             navigator.clipboard.writeText(text).then(function() {{
                 const btn = document.getElementById('{key}_btn');
                 if (btn) {{
-                    btn.innerText = '✅ Copied!';
-                    setTimeout(() => btn.innerText = '📋 Copy', 2000);
+                    btn.innerHTML = '<span aria-hidden="true">✅</span> Copied!';
+                    setTimeout(() => btn.innerHTML = '<span aria-hidden="true">📋</span> Copy', 2000);
                 }}
             }});
         }}
@@ -1052,7 +1052,7 @@ def _copy_button(key: str, text: str):
         }}, 300);
     }})();
     </script>
-    <button id="{key}_btn" style="
+    <button id="{key}_btn" aria-label="Copy to clipboard" title="Copy to clipboard" style="
         background: rgba(108,99,255,0.15);
         border: 1px solid rgba(108,99,255,0.3);
         color: #a89fff;
@@ -1063,7 +1063,7 @@ def _copy_button(key: str, text: str):
         transition: all 0.2s ease;
         margin-top: 0.5rem;
         font-family: Inter, sans-serif;
-    ">📋 Copy</button>
+    "><span aria-hidden="true">📋</span> Copy</button>
     """
     st.markdown(copy_js, unsafe_allow_html=True)
 
