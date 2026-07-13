@@ -1031,12 +1031,14 @@ def render_summary(data: Dict[str, Any]):
 
 def _copy_button(key: str, text: str):
     """Render a copy-to-clipboard button using Streamlit + JS injection."""
-    escaped = text.replace("`", "\\`").replace("\\", "\\\\")
+    # Serialize the text to JSON to properly escape it for JavaScript injection
+    escaped_json = json.dumps(text)
+
     copy_js = f"""
     <script>
     (function() {{
         function copyToClip() {{
-            const text = `{escaped}`;
+            const text = {escaped_json};
             navigator.clipboard.writeText(text).then(function() {{
                 const btn = document.getElementById('{key}_btn');
                 if (btn) {{
