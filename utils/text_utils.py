@@ -11,6 +11,15 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# Pre-compile language detection regexes for performance
+# We use standard string literals (not raw strings) to process unicode escapes.
+# The Latin regex matches c.isalpha() and ord(c) < 256
+_RE_CJK = re.compile("[\u4e00-\u9fff]")
+_RE_LATIN = re.compile("[a-zA-Z\u00AA\u00B5\u00BA\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF]")
+_RE_ARABIC = re.compile("[\u0600-\u06ff]")
+_RE_CYRILLIC = re.compile("[\u0400-\u04ff]")
+_RE_DEVANAGARI = re.compile("[\u0900-\u097f]")
+
 
 def sanitize_text(text: str) -> str:
     """
@@ -94,12 +103,13 @@ def detect_language_hint(text: str) -> str:
 
     sample = text[:2000]
 
-    # Count character ranges
-    cjk_count = sum(1 for c in sample if "\u4e00" <= c <= "\u9fff")
-    latin_count = sum(1 for c in sample if c.isalpha() and ord(c) < 256)
-    arabic_count = sum(1 for c in sample if "\u0600" <= c <= "\u06ff")
-    cyrillic_count = sum(1 for c in sample if "\u0400" <= c <= "\u04ff")
-    devanagari_count = sum(1 for c in sample if "\u0900" <= c <= "\u097f")
+    # Count character ranges using highly optimized C-level regex counts
+    # This avoids Python-level generator expressions and loops
+    cjk_count = len(_RE_CJK.findall(sample))
+    latin_count = len(_RE_LATIN.findall(sample))
+    arabic_count = len(_RE_ARABIC.findall(sample))
+    cyrillic_count = len(_RE_CYRILLIC.findall(sample))
+    devanagari_count = len(_RE_DEVANAGARI.findall(sample))
 
     total = max(len(sample), 1)
 
