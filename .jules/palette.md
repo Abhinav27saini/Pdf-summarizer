@@ -1,0 +1,3 @@
+## 2024-05-24 - Accessible Dynamic Buttons in Streamlit HTML Components
+**Learning:** When dynamically updating text inside custom Streamlit HTML buttons via JavaScript (e.g., for copy-to-clipboard functionality), decorative emojis can become problematic for screen readers. Furthermore, manually escaping text via `replace` logic is prone to XSS and breakage with special characters.
+**Action:** Use `innerHTML` instead of `innerText` to preserve embedded accessibility tags like `<span aria-hidden="true">` around decorative emojis during state changes. Additionally, use `json.dumps(text).replace('<', '\u003c')` to securely serialize text injected into JavaScript execution payloads.
