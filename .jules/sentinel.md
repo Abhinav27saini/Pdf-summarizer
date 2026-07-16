@@ -1,0 +1,4 @@
+## 2024-05-18 - Fix Streamlit XSS and JS Injection
+**Vulnerability:** XSS was found in Streamlit UI rendering where untrusted data was injected into HTML blocks via `unsafe_allow_html=True`. JS Injection was found in `_copy_button` where manual string manipulation (`replace`) was used to inject text into JS blocks.
+**Learning:** `unsafe_allow_html` bypasses Streamlit safety mechanisms and requires explicit escaping via the standard `html.escape()`. Injections into raw JavaScript logic in Python strings should use `json.dumps()` instead of f-string replacements. Be careful with overlapping variable namespaces when introducing libraries (`import html` vs local variable `html`).
+**Prevention:** For UI elements using `unsafe_allow_html`, enforce a pattern of wrapping untrusted data in `html.escape()`. Standardize JS serialization in python strings using `json.dumps(val).replace("<", "\\u003c")`
