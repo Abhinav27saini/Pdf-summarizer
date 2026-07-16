@@ -1,0 +1,3 @@
+## 2026-07-16 - Dynamic Button Accessibility
+**Learning:** When adding accessibility to elements with dynamically changing text (like a 'Copy' button that turns to 'Copied!'), using `innerHTML` instead of `innerText` in JavaScript ensures that embedded accessibility tags (like `<span aria-hidden="true">` around decorative emojis) are preserved during state changes.
+**Action:** When dynamically updating text inside custom Streamlit HTML buttons via JavaScript, modify `innerHTML` instead of `innerText` to ensure embedded accessibility tags (like `<span aria-hidden="true">` around decorative emojis) are preserved during state changes.
