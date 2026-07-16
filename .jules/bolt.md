@@ -1,0 +1,3 @@
+## 2024-05-18 - Regex over Generator Expressions for Character Counting
+**Learning:** For text processing and character counting optimizations on bounded strings in this Python codebase, using `len(re.findall())` with pre-compiled regular expressions is approximately 2x faster than `sum(1 for _ in re.finditer())` or Python-level generator expressions (`sum(1 for c in sample if ...)`), because it completely sidesteps the Python-level iteration loop.
+**Action:** When counting occurrences of characters or simple patterns in bounded text, use pre-compiled regexes with `len(re.findall())` instead of Python-level loops or generator expressions. Also note that `str.translate()` is significantly slower than chained `str.replace()` for multi-character dictionary substitutions.
