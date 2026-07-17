@@ -28,6 +28,7 @@ import datetime
 import logging
 import io
 import hashlib
+import html
 from typing import Dict, Any, List, Optional
 
 import streamlit as st
@@ -608,7 +609,7 @@ def bullet_list_html(items: List[str]) -> str:
     if not items:
         return "<p style='color:#555;font-style:italic'>No items found.</p>"
     items_html = "".join(
-        f'<li class="bullet-item"><span class="bullet-dot">▸</span><span>{item}</span></li>'
+        f'<li class="bullet-item"><span class="bullet-dot">▸</span><span>{html.escape(item)}</span></li>'
         for item in items
     )
     return f'<ul class="bullet-list">{items_html}</ul>'
@@ -618,21 +619,21 @@ def insight_list_html(items: List[str]) -> str:
     """Build an HTML insight list with numbered circles."""
     if not items:
         return "<p style='color:#555;font-style:italic'>No insights found.</p>"
-    html = ""
+    html_str = ""
     for i, item in enumerate(items, 1):
-        html += f"""
+        html_str += f"""
         <div class="insight-item">
           <div class="insight-num">{i}</div>
-          <span>{item}</span>
+          <span>{html.escape(item)}</span>
         </div>"""
-    return html
+    return html_str
 
 
 def keyword_pills_html(keywords: List[str]) -> str:
     """Build keyword pills HTML."""
     if not keywords:
         return "<p style='color:#555;font-style:italic'>No keywords extracted.</p>"
-    pills = "".join(f'<span class="keyword-pill">{kw}</span>' for kw in keywords)
+    pills = "".join(f'<span class="keyword-pill">{html.escape(kw)}</span>' for kw in keywords)
     return f'<div class="keyword-container">{pills}</div>'
 
 
@@ -640,14 +641,14 @@ def action_items_html(items: List[str]) -> str:
     """Build action items HTML."""
     if not items:
         return "<p style='color:#9ba3c0;font-style:italic'>No action items identified in this document.</p>"
-    html = ""
+    html_str = ""
     for item in items:
-        html += f"""
+        html_str += f"""
         <div class="action-item">
           <span class="action-check">☑</span>
-          <span>{item}</span>
+          <span>{html.escape(item)}</span>
         </div>"""
-    return html
+    return html_str
 
 
 def stats_bar_html(data: Dict[str, Any]) -> str:
@@ -971,10 +972,11 @@ def render_summary(data: Dict[str, Any]):
     ])
 
     with tab1:
+        concise = data.get('concise_summary', 'No summary available.')
         st.markdown(
             card_html(
                 "📌", "Concise Summary",
-                f"<p>{data.get('concise_summary', 'No summary available.')}</p>",
+                f"<p>{html.escape(concise)}</p>",
                 "#6c63ff", "#48cae4",
             ),
             unsafe_allow_html=True,
@@ -985,7 +987,7 @@ def render_summary(data: Dict[str, Any]):
         detailed = data.get("detailed_summary", "No detailed summary available.")
         # Split into paragraphs for better display
         paras = [p.strip() for p in detailed.split("\n\n") if p.strip()]
-        content_html = "".join(f"<p style='margin-bottom:0.9rem'>{p}</p>" for p in paras) or f"<p>{detailed}</p>"
+        content_html = "".join(f"<p style='margin-bottom:0.9rem'>{html.escape(p)}</p>" for p in paras) or f"<p>{html.escape(detailed)}</p>"
         st.markdown(
             card_html("📄", "Detailed Summary", content_html, "#48cae4", "#06d6a0"),
             unsafe_allow_html=True,
@@ -1031,17 +1033,17 @@ def render_summary(data: Dict[str, Any]):
 
 def _copy_button(key: str, text: str):
     """Render a copy-to-clipboard button using Streamlit + JS injection."""
-    escaped = text.replace("`", "\\`").replace("\\", "\\\\")
+    escaped_json = json.dumps(text).replace('<', '\\u003c')
     copy_js = f"""
     <script>
     (function() {{
         function copyToClip() {{
-            const text = `{escaped}`;
+            const text = {escaped_json};
             navigator.clipboard.writeText(text).then(function() {{
                 const btn = document.getElementById('{key}_btn');
                 if (btn) {{
-                    btn.innerText = '✅ Copied!';
-                    setTimeout(() => btn.innerText = '📋 Copy', 2000);
+                    btn.innerHTML = '✅ Copied!';
+                    setTimeout(() => btn.innerHTML = '📋 Copy', 2000);
                 }}
             }});
         }}
