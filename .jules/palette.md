@@ -1,0 +1,3 @@
+## 2024-07-19 - Accessible Dynamic Text with Emojis
+**Learning:** When adding accessibility to elements with dynamically changing text (like a 'Copy' button that turns to 'Copied!'), using `innerHTML` instead of `innerText` in JavaScript is crucial to preserve embedded accessibility tags (like `<span aria-hidden="true">` around decorative emojis). Also, using `json.dumps(text).replace('<', '\u003c')` is the safest way to inject Python string variables into client-side JS payloads within custom HTML to prevent breakage or injection.
+**Action:** Always use `innerHTML` when dynamically changing button states that contain decorative emojis wrapped in `<span aria-hidden="true">`, and securely serialize variables with `json.dumps()` instead of manual string replacements.

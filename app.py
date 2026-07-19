@@ -1031,17 +1031,17 @@ def render_summary(data: Dict[str, Any]):
 
 def _copy_button(key: str, text: str):
     """Render a copy-to-clipboard button using Streamlit + JS injection."""
-    escaped = text.replace("`", "\\`").replace("\\", "\\\\")
+    escaped = json.dumps(text).replace('<', '\\u003c')
     copy_js = f"""
     <script>
     (function() {{
         function copyToClip() {{
-            const text = `{escaped}`;
+            const text = {escaped};
             navigator.clipboard.writeText(text).then(function() {{
                 const btn = document.getElementById('{key}_btn');
                 if (btn) {{
-                    btn.innerText = '✅ Copied!';
-                    setTimeout(() => btn.innerText = '📋 Copy', 2000);
+                    btn.innerHTML = '<span aria-hidden="true">✅</span> Copied!';
+                    setTimeout(() => btn.innerHTML = '<span aria-hidden="true">📋</span> Copy', 2000);
                 }}
             }});
         }}
@@ -1063,7 +1063,7 @@ def _copy_button(key: str, text: str):
         transition: all 0.2s ease;
         margin-top: 0.5rem;
         font-family: Inter, sans-serif;
-    ">📋 Copy</button>
+    "><span aria-hidden="true">📋</span> Copy</button>
     """
     st.markdown(copy_js, unsafe_allow_html=True)
 
