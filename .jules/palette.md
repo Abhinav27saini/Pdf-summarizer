@@ -1,0 +1,3 @@
+## 2026-07-21 - Accessible Dynamic Buttons in Streamlit
+**Learning:** Setting a static `aria-label` on buttons with dynamically changing text (like 'Copy' -> 'Copied!') causes screen readers to announce only the static label and miss the state update. Additionally, native Streamlit HTML buttons can lose inline `aria-hidden` attributes used to hide decorative emojis if updated incorrectly.
+**Action:** Always rely on native text content for dynamic screen reader announcements. Hide decorative icons/emojis by wrapping them in `<span aria-hidden="true">` inside the button, and ensure JS updates use `.innerHTML` instead of `.innerText` so the accessibility span is preserved during state changes.
