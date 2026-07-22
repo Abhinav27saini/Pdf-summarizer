@@ -74,9 +74,22 @@ app = FastAPI(
 # ---------------------------------------------------------------------------
 # CORS — allow Streamlit frontend to call the API
 # ---------------------------------------------------------------------------
+# Security: Read allowed origins from environment to prevent unauthorized access
+# Default to local development ports if not specified
+allowed_origins_env = os.getenv("ALLOWED_ORIGINS", "")
+if allowed_origins_env:
+    allowed_origins = [origin.strip() for origin in allowed_origins_env.split(",")]
+else:
+    allowed_origins = [
+        "http://localhost:8501", # Default Streamlit port
+        "http://localhost:3000", # Alternative/Live Preview port
+        "http://127.0.0.1:8501",
+        "http://127.0.0.1:3000",
+    ]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],   # Restrict in production
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
