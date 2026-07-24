@@ -1,0 +1,3 @@
+## 2024-07-24 - Accessibility for dynamically changing interactive buttons
+**Learning:** When a button's text changes dynamically (like from 'Copy' to 'Copied!'), assigning a static `aria-label` will override the new text for screen readers. Further, in custom Streamlit HTML components (using `unsafe_allow_html`), using `innerText` strips out embedded `span` tags (such as `aria-hidden` attributes used to hide decorative emojis).
+**Action:** Always rely on native text content combined with `<span aria-hidden="true">` for decorative elements, and make sure to modify `innerHTML` instead of `innerText` via JS to preserve these accessibility tags during dynamic state changes.
