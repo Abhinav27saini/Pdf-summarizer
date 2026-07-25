@@ -1,0 +1,3 @@
+## 2026-07-25 - Avoid Static aria-label on Dynamic Copy Buttons
+**Learning:** When adding accessibility to elements with dynamically changing text (like a 'Copy' button that turns to 'Copied!'), a static `aria-label` is problematic because it overrides the dynamic text for screen readers. Furthermore, when injecting JavaScript to handle state changes, modifying `innerText` will destroy any nested HTML elements, removing accessibility wrappers around decorative icons.
+**Action:** Rely on the element's native text content for screen readers. Hide decorative emojis/icons using `<span aria-hidden="true">`. When dynamically updating text via JS, use `innerHTML` instead of `innerText` to ensure the embedded accessibility tags are preserved during state transitions.
