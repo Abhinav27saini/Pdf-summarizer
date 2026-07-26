@@ -28,6 +28,7 @@ import datetime
 import logging
 import io
 import hashlib
+import html
 from typing import Dict, Any, List, Optional
 
 import streamlit as st
@@ -618,14 +619,14 @@ def insight_list_html(items: List[str]) -> str:
     """Build an HTML insight list with numbered circles."""
     if not items:
         return "<p style='color:#555;font-style:italic'>No insights found.</p>"
-    html = ""
+    html_str = ""
     for i, item in enumerate(items, 1):
-        html += f"""
+        html_str += f"""
         <div class="insight-item">
           <div class="insight-num">{i}</div>
           <span>{item}</span>
         </div>"""
-    return html
+    return html_str
 
 
 def keyword_pills_html(keywords: List[str]) -> str:
@@ -640,14 +641,14 @@ def action_items_html(items: List[str]) -> str:
     """Build action items HTML."""
     if not items:
         return "<p style='color:#9ba3c0;font-style:italic'>No action items identified in this document.</p>"
-    html = ""
+    html_str = ""
     for item in items:
-        html += f"""
+        html_str += f"""
         <div class="action-item">
           <span class="action-check">☑</span>
           <span>{item}</span>
         </div>"""
-    return html
+    return html_str
 
 
 def stats_bar_html(data: Dict[str, Any]) -> str:
@@ -1091,13 +1092,13 @@ def render_chat(extracted_text: str, model: str):
                 chat_html += f"""
                 <div class="chat-message">
                   <div class="chat-avatar avatar-user">👤</div>
-                  <div class="chat-bubble user">{msg["content"]}</div>
+                  <div class="chat-bubble user">{html.escape(msg["content"])}</div>
                 </div>"""
             else:
                 chat_html += f"""
                 <div class="chat-message">
                   <div class="chat-avatar avatar-ai">🤖</div>
-                  <div class="chat-bubble">{msg["content"]}</div>
+                  <div class="chat-bubble">{html.escape(msg["content"])}</div>
                 </div>"""
         chat_html += "</div>"
         st.markdown(chat_html, unsafe_allow_html=True)
@@ -1204,7 +1205,7 @@ def main():
         # File info display
         col_info1, col_info2, col_info3, col_btn = st.columns([2, 1, 1, 1])
         with col_info1:
-            st.markdown(f"**📄 {uploaded_file.name}**", unsafe_allow_html=True)
+            st.markdown(f"**📄 {html.escape(uploaded_file.name)}**", unsafe_allow_html=True)
         with col_info2:
             st.caption(f"📦 {file_size_mb:.2f} MB")
         with col_info3:
