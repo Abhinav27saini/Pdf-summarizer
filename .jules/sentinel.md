@@ -1,0 +1,4 @@
+## 2025-05-18 - Overly Permissive CORS Configuration
+**Vulnerability:** The FastAPI backend in `main.py` was configured with `allow_origins=["*"]`, allowing any domain to send cross-origin requests to the API. This poses a security risk, especially since `allow_credentials=True` was also set, which could lead to Cross-Site Request Forgery (CSRF) or unauthorized data access if session tokens/cookies were used.
+**Learning:** The permissive CORS configuration was likely added for ease of local development (to allow the Streamlit frontend to connect) but left in the production configuration.
+**Prevention:** Use an environment variable (`ALLOWED_ORIGINS`) to configure allowed origins. Default to local development ports (e.g., `http://localhost:8501`, `http://localhost:3000`) when the environment variable is unset, rather than an empty list or a wildcard, to maintain security while avoiding breaking local development.
