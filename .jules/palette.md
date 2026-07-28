@@ -1,0 +1,3 @@
+## 2026-07-28 - Dynamic Button Accessibility & Safe JS Injection
+**Learning:** When dynamically changing text with decorative emojis inside Streamlit HTML buttons using `st.markdown(..., unsafe_allow_html=True)`, updating `innerText` overrides accessibility tags. Additionally, manually replacing characters for string injection into JS template literals is error-prone and can break XSS or layout.
+**Action:** Always use `innerHTML` to update dynamic button states while preserving `<span aria-hidden="true">` wrappers around decorative elements. Use `json.dumps(text).replace('<', '\u003c')` for robustly serializing Python strings into JS instead of manual replacements.
