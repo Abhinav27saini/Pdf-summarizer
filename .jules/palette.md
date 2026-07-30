@@ -1,0 +1,3 @@
+## 2023-10-27 - Accessible Dynamic Streamlit HTML Buttons
+**Learning:** When using custom Streamlit HTML (`unsafe_allow_html=True`) to create buttons with dynamic text (like a 'Copy' button changing to 'Copied!'), using `innerText` via JS to update the button strips out any internal HTML tags. This causes accessibility wrappers (like `<span aria-hidden="true">` meant to hide decorative emojis from screen readers) to be lost upon state change.
+**Action:** Always use `innerHTML` when modifying the content of custom Streamlit HTML components containing embedded a11y attributes. Serialize injected text with `json.dumps()` instead of manual replacements to avoid JS injection risks.
