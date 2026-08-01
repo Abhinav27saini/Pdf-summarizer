@@ -1,0 +1,3 @@
+## 2024-08-01 - [Dynamic Text Accessibility in Streamlit]
+**Learning:** When adding accessibility to Streamlit custom HTML components with dynamically changing text (like 'Copy' -> 'Copied!'), static `aria-label`s override the dynamic updates for screen readers. Furthermore, updating JS via `innerText` strips out embedded `<span aria-hidden="true">` tags used to hide decorative emojis.
+**Action:** Rely on native text content without static `aria-label`s for dynamic buttons, hide decorative emojis with `<span aria-hidden="true">`, and update state using `innerHTML` instead of `innerText` to preserve accessibility markup.
