@@ -1,0 +1,3 @@
+## 2024-05-15 - Accessible Dynamic Streamlit Buttons
+**Learning:** When dynamically updating text inside custom Streamlit HTML buttons via JavaScript (`st.markdown(..., unsafe_allow_html=True)`), modifying `innerHTML` instead of `innerText` is necessary to ensure embedded accessibility tags (like `<span aria-hidden="true">` around decorative emojis) are preserved during state changes. Additionally, using `json.dumps()` instead of manual string formatting properly escapes complex strings (preventing JS injection attacks and rendering breaks).
+**Action:** Always use `innerHTML` when toggling states on custom HTML components that contain `aria` attributes or spans. Use `json.dumps(text).replace('<', '\u003c')` when injecting Python variables into inline JS.
