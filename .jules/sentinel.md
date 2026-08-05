@@ -1,0 +1,4 @@
+## 2024-08-05 - Restrict Overly Permissive CORS Configuration
+**Vulnerability:** The FastAPI backend had CORS configured with `allow_origins=["*"]`, which is overly permissive and allows any website to make cross-origin requests to the API. This could lead to Cross-Site Request Forgery (CSRF) or data leakage if sensitive endpoints are exposed.
+**Learning:** The configuration was set to allow all origins, likely for ease of development, but this is a security risk in production environments.
+**Prevention:** Always restrict CORS origins to trusted domains. Use environment variables (e.g., `ALLOWED_ORIGINS`) to configure allowed origins dynamically, defaulting to local development ports (e.g., `http://localhost:8501`, `http://localhost:3000`) if unset to ensure secure defaults while maintaining developer convenience.
