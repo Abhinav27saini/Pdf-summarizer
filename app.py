@@ -707,6 +707,7 @@ def init_session_state():
         "error_message": "",
         "api_mode": "direct",    # 'direct' or 'api'
         "show_chat": False,
+        "user_api_key": "",
     }
     for key, default in defaults.items():
         if key not in st.session_state:
@@ -729,12 +730,12 @@ def render_sidebar():
         api_key_env = os.getenv("OPENAI_API_KEY", "")
         api_key_input = st.text_input(
             "🔑 OpenAI API Key",
-            value=api_key_env if api_key_env else "",
+            value=st.session_state.get("user_api_key") or api_key_env or "",
             type="password",
             help="Enter your OpenAI API key. Also configurable via .env file.",
         )
         if api_key_input:
-            os.environ["OPENAI_API_KEY"] = api_key_input
+            st.session_state.user_api_key = api_key_input
 
         st.markdown("<br/>", unsafe_allow_html=True)
 
@@ -854,6 +855,7 @@ def process_pdf_direct(file_bytes: bytes, filename: str, model: str, length: str
                 length=length,
                 language=language,
                 model=model,
+                api_key=st.session_state.get("user_api_key")
             )
         )
 
@@ -1135,6 +1137,7 @@ def render_chat(extracted_text: str, model: str):
                         context=extracted_text,
                         conversation_history=history,
                         model=model,
+                        api_key=st.session_state.get("user_api_key")
                     )
                 )
                 st.session_state.chat_history.append({"role": "assistant", "content": answer})
@@ -1177,7 +1180,7 @@ def main():
     """, unsafe_allow_html=True)
 
     # API key check
-    if not os.getenv("OPENAI_API_KEY", ""):
+    if not st.session_state.get("user_api_key") and not os.getenv("OPENAI_API_KEY", ""):
         st.error(
             "🔑 **OpenAI API Key Required** — Enter your API key in the sidebar to enable AI summaries. "
             "Get one at [platform.openai.com](https://platform.openai.com/api-keys)."
@@ -1230,7 +1233,7 @@ def main():
 
         # Trigger summarization
         if summarize_clicked:
-            if not os.getenv("OPENAI_API_KEY", ""):
+            if not st.session_state.get("user_api_key") and not os.getenv("OPENAI_API_KEY", ""):
                 st.error("❌ Please enter your OpenAI API Key in the sidebar first.")
                 return
 
