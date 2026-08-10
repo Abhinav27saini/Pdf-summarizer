@@ -1,0 +1,3 @@
+## 2024-08-10 - Accessible Dynamic Copy Button
+**Learning:** When dynamically updating text inside custom Streamlit HTML buttons via JavaScript (like a "Copy" button that turns to "Copied!"), setting a static `aria-label` will override the dynamic text for screen readers. Furthermore, decorative emojis shouldn't be read out aloud.
+**Action:** Use the element's native text content instead of a static `aria-label`, and hide decorative emojis/icons using `<span aria-hidden="true">`. Modify `innerHTML` instead of `innerText` in JS to ensure these embedded accessibility tags are preserved during state changes. Additionally, use `json.dumps()` instead of manual replacements to serialize variables securely into JS payloads.
