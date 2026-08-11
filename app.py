@@ -596,7 +596,7 @@ def card_html(icon: str, title: str, content_html: str, accent_start: str = "#6c
     return f"""
     <div class="summary-card fade-in-up" style="--card-accent-start:{accent_start}; --card-accent-end:{accent_end}">
       <div class="card-header">
-        <span class="card-icon">{icon}</span>
+        <span class="card-icon" aria-hidden="true">{icon}</span>
         <h3 class="card-title">{title}</h3>
       </div>
       <div class="card-content">{content_html}</div>
@@ -608,7 +608,7 @@ def bullet_list_html(items: List[str]) -> str:
     if not items:
         return "<p style='color:#555;font-style:italic'>No items found.</p>"
     items_html = "".join(
-        f'<li class="bullet-item"><span class="bullet-dot">▸</span><span>{item}</span></li>'
+        f'<li class="bullet-item"><span class="bullet-dot" aria-hidden="true">▸</span><span>{item}</span></li>'
         for item in items
     )
     return f'<ul class="bullet-list">{items_html}</ul>'
@@ -644,7 +644,7 @@ def action_items_html(items: List[str]) -> str:
     for item in items:
         html += f"""
         <div class="action-item">
-          <span class="action-check">☑</span>
+          <span class="action-check" aria-hidden="true">☑</span>
           <span>{item}</span>
         </div>"""
     return html
@@ -662,7 +662,7 @@ def stats_bar_html(data: Dict[str, Any]) -> str:
     ]
     chips = "".join(
         f"""<div class="stat-chip">
-              <span class="stat-icon">{icon}</span>
+              <span class="stat-icon" aria-hidden="true">{icon}</span>
               <span class="stat-label">{label}:</span>
               <span class="stat-value">{value}</span>
             </div>"""
@@ -1040,8 +1040,8 @@ def _copy_button(key: str, text: str):
             navigator.clipboard.writeText(text).then(function() {{
                 const btn = document.getElementById('{key}_btn');
                 if (btn) {{
-                    btn.innerText = '✅ Copied!';
-                    setTimeout(() => btn.innerText = '📋 Copy', 2000);
+                    btn.innerHTML = '<span aria-hidden="true">✅</span> Copied!';
+                    setTimeout(() => btn.innerHTML = '<span aria-hidden="true">📋</span> Copy', 2000);
                 }}
             }});
         }}
@@ -1063,7 +1063,7 @@ def _copy_button(key: str, text: str):
         transition: all 0.2s ease;
         margin-top: 0.5rem;
         font-family: Inter, sans-serif;
-    ">📋 Copy</button>
+    "><span aria-hidden="true">📋</span> Copy</button>
     """
     st.markdown(copy_js, unsafe_allow_html=True)
 
