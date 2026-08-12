@@ -1,0 +1,4 @@
+## 2025-02-17 - XSS in Streamlit Javascript Injection via Template Literals
+**Vulnerability:** A Cross-Site Scripting (XSS) vulnerability was found in the `_copy_button` function in `app.py`. User-controlled text data was injected into client-side JS using manual backtick/slash replacements (`text.replace("\`", "\\\`").replace("\\", "\\\\")`) inside a template literal.
+**Learning:** This manual replacement approach misses edge cases like `<script>` injections or string interpolation expressions (`${...}`) which can result in code execution when injected directly into Streamlit HTML components via `unsafe_allow_html=True`.
+**Prevention:** Always serialize Python variables injected into JS execution payloads using `json.dumps(text).replace('<', '\u003c')`. This ensures correct encoding of special characters and guarantees the string is treated as data, not executable code.
