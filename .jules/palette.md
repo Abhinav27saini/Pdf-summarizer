@@ -1,0 +1,3 @@
+## 2024-05-24 - Interactive ARIA Attributes Preservation
+**Learning:** When dynamically modifying the text content of custom HTML buttons containing nested elements (like decorative emojis wrapped in `<span aria-hidden="true">`), using JavaScript's `.innerText` will overwrite and strip out the nested HTML tags, causing the accessibility markers to be lost during state changes (e.g., from "Copy" to "Copied!").
+**Action:** When building interactive custom HTML components in Streamlit that include nested accessibility tags, always use `.innerHTML` instead of `.innerText` to apply state changes, ensuring `aria-hidden` and other nested tags are preserved across all visual states.
