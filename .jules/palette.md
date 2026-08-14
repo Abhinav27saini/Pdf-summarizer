@@ -1,0 +1,3 @@
+## 2024-05-19 - Streamlit Custom HTML Button Accessibility
+**Learning:** When injecting custom HTML buttons with dynamic text in Streamlit via `st.markdown`, inline CSS limits accessibility because pseudo-classes like `:focus-visible` cannot be used, preventing clear keyboard navigation indicators. Additionally, manually setting `innerText` via JS to update states (e.g., "Copied!") destroys any inner accessibility tags (like `<span aria-hidden="true">` for emojis).
+**Action:** Always extract inline styles to explicit CSS classes to enable focus states. Use `innerHTML` instead of `innerText` in JS DOM updates to preserve semantic accessibility wrappers around decorative icons, and use proper JSON serialization to inject Python variables into JS templates to prevent XSS.

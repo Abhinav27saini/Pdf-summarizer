@@ -579,6 +579,28 @@ html, body, [class*="css"] {
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+
+/* ── Custom Button ───────────────────────────────────────────────────── */
+.copy-button {
+  background: rgba(108,99,255,0.15);
+  border: 1px solid rgba(108,99,255,0.3);
+  color: #a89fff;
+  padding: 0.35rem 0.85rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 0.5rem;
+  font-family: Inter, sans-serif;
+}
+.copy-button:hover {
+  background: rgba(108,99,255,0.25);
+  border-color: rgba(108,99,255,0.5);
+}
+.copy-button:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
 </style>
 """
 
@@ -1031,17 +1053,18 @@ def render_summary(data: Dict[str, Any]):
 
 def _copy_button(key: str, text: str):
     """Render a copy-to-clipboard button using Streamlit + JS injection."""
-    escaped = text.replace("`", "\\`").replace("\\", "\\\\")
+    import json
+    safe_text = json.dumps(text).replace('<', '\\u003c')
     copy_js = f"""
     <script>
     (function() {{
         function copyToClip() {{
-            const text = `{escaped}`;
+            const text = {safe_text};
             navigator.clipboard.writeText(text).then(function() {{
                 const btn = document.getElementById('{key}_btn');
                 if (btn) {{
-                    btn.innerText = '✅ Copied!';
-                    setTimeout(() => btn.innerText = '📋 Copy', 2000);
+                    btn.innerHTML = '<span aria-hidden="true">✅</span> Copied!';
+                    setTimeout(() => btn.innerHTML = '<span aria-hidden="true">📋</span> Copy', 2000);
                 }}
             }});
         }}
@@ -1052,18 +1075,9 @@ def _copy_button(key: str, text: str):
         }}, 300);
     }})();
     </script>
-    <button id="{key}_btn" style="
-        background: rgba(108,99,255,0.15);
-        border: 1px solid rgba(108,99,255,0.3);
-        color: #a89fff;
-        padding: 0.35rem 0.85rem;
-        border-radius: 8px;
-        font-size: 0.8rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        margin-top: 0.5rem;
-        font-family: Inter, sans-serif;
-    ">📋 Copy</button>
+    <button id="{key}_btn" class="copy-button" title="Copy to clipboard">
+        <span aria-hidden="true">📋</span> Copy
+    </button>
     """
     st.markdown(copy_js, unsafe_allow_html=True)
 
