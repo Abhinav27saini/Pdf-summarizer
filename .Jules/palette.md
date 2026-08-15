@@ -1,0 +1,3 @@
+## 2025-08-15 - Streamlit Copy Button Accessibility & Serialization
+**Learning:** When injecting dynamic HTML via `st.markdown(..., unsafe_allow_html=True)` for custom interactions (like a copy-to-clipboard button), replacing the entire button content (e.g. `innerText`) removes embedded ARIA spans (like `<span aria-hidden="true">` for decorative emojis). Also, manual string escaping for JS payload injection can fail on edge cases.
+**Action:** Use `innerHTML` instead of `innerText` to update text while preserving ARIA spans, and use `json.dumps(text).replace('<', '\u003c')` in Python to securely serialize text for JavaScript injection, avoiding script injection and escaping issues.
