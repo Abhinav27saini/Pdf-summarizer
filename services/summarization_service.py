@@ -60,14 +60,14 @@ class SummaryResult:
 # OpenAI client helper
 # ---------------------------------------------------------------------------
 
-def _get_openai_client():
-    """Return an AsyncOpenAI client using the API key from env."""
+def _get_openai_client(api_key: Optional[str] = None):
+    """Return an AsyncOpenAI client using the provided API key or fallback to env."""
     try:
         from openai import AsyncOpenAI
-        api_key = os.getenv("OPENAI_API_KEY", "")
-        if not api_key:
-            raise ValueError("OPENAI_API_KEY is not set in the environment.")
-        return AsyncOpenAI(api_key=api_key)
+        key = api_key or os.getenv("OPENAI_API_KEY", "")
+        if not key:
+            raise ValueError("OPENAI_API_KEY is not provided and not set in the environment.")
+        return AsyncOpenAI(api_key=key)
     except ImportError:
         raise RuntimeError("openai package is not installed. Run: pip install openai")
 
@@ -229,6 +229,7 @@ async def summarize_text(
     language: str = "auto",
     model: str = "gpt-3.5-turbo",
     chunk_tokens: int = DEFAULT_CHUNK_TOKENS,
+    api_key: Optional[str] = None,
 ) -> SummaryResult:
     """
     Main entry point for the summarization pipeline.
@@ -277,7 +278,7 @@ async def summarize_text(
         language_instruction = "Respond in English."
 
     length_instruction = LENGTH_INSTRUCTIONS.get(length, LENGTH_INSTRUCTIONS["medium"])
-    client = _get_openai_client()
+    client = _get_openai_client(api_key=api_key)
 
     # --- Step 1: Chunk the text ---
     chunks = chunk_text(text, chunk_tokens=chunk_tokens)
@@ -341,6 +342,7 @@ async def chat_with_pdf(
     context: str,
     conversation_history: Optional[List[Dict[str, str]]] = None,
     model: str = "gpt-3.5-turbo",
+    api_key: Optional[str] = None,
 ) -> str:
     """
     Answer a user question about a PDF document.
@@ -357,7 +359,7 @@ async def chat_with_pdf(
     if not question.strip():
         return "Please ask a question about the document."
 
-    client = _get_openai_client()
+    client = _get_openai_client(api_key=api_key)
 
     # Truncate context to avoid token overflow
     context = sanitize_text(context)

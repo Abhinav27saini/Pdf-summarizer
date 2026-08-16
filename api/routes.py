@@ -14,7 +14,7 @@ import asyncio
 import logging
 from typing import Optional, List, Dict, Any
 
-from fastapi import APIRouter, File, UploadFile, HTTPException, Form, Depends
+from fastapi import APIRouter, File, UploadFile, HTTPException, Form, Depends, Header
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -100,6 +100,7 @@ async def summarize_pdf(
     language: str = Form(default="auto", description="Output language (e.g. 'English', 'Spanish', or 'auto')"),
     model: str = Form(default="gpt-3.5-turbo", description="OpenAI model name"),
     use_ocr: bool = Form(default=True, description="Enable OCR fallback for scanned PDFs"),
+    authorization: Optional[str] = Header(None, description="Bearer token (OpenAI API Key)"),
 ):
     """
     Upload a PDF file and receive a comprehensive AI-generated summary.
@@ -166,12 +167,15 @@ async def summarize_pdf(
 
         # Summarize
         logger.info(f"Summarizing '{file.filename}' — {len(clean_text)} chars, {extraction.page_count} pages")
+        api_key = authorization.replace("Bearer ", "") if authorization and authorization.startswith("Bearer ") else None
+
         summary = await summarize_text(
             text=clean_text,
             page_count=extraction.page_count,
             length=length,
             language=language,
             model=model,
+            api_key=api_key,
         )
 
         # Merge extraction warnings
@@ -221,7 +225,7 @@ async def summarize_pdf(
 # ---------------------------------------------------------------------------
 
 @router.post("/chat", response_model=ChatResponse, tags=["Chat"])
-async def chat_pdf(request: ChatRequest):
+async def chat_pdf(request: ChatRequest, authorization: Optional[str] = Header(None)):
     """
     Ask a question about a previously processed PDF document.
 
@@ -234,11 +238,14 @@ async def chat_pdf(request: ChatRequest):
         raise HTTPException(status_code=400, detail="Document context cannot be empty.")
 
     try:
+        api_key = authorization.replace("Bearer ", "") if authorization and authorization.startswith("Bearer ") else None
+
         answer = await chat_with_pdf(
             question=request.question,
             context=request.context,
             conversation_history=request.conversation_history,
             model=request.model,
+            api_key=api_key,
         )
         return ChatResponse(answer=answer, success=True)
     except RuntimeError as e:
