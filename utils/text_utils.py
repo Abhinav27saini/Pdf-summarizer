@@ -94,12 +94,19 @@ def detect_language_hint(text: str) -> str:
 
     sample = text[:2000]
 
-    # Count character ranges
-    cjk_count = sum(1 for c in sample if "\u4e00" <= c <= "\u9fff")
-    latin_count = sum(1 for c in sample if c.isalpha() and ord(c) < 256)
-    arabic_count = sum(1 for c in sample if "\u0600" <= c <= "\u06ff")
-    cyrillic_count = sum(1 for c in sample if "\u0400" <= c <= "\u04ff")
-    devanagari_count = sum(1 for c in sample if "\u0900" <= c <= "\u097f")
+    # Count character ranges using a single pass for better performance
+    cjk_count = latin_count = arabic_count = cyrillic_count = devanagari_count = 0
+    for c in sample:
+        if "\u4e00" <= c <= "\u9fff":
+            cjk_count += 1
+        elif c.isalpha() and ord(c) < 256:
+            latin_count += 1
+        elif "\u0600" <= c <= "\u06ff":
+            arabic_count += 1
+        elif "\u0400" <= c <= "\u04ff":
+            cyrillic_count += 1
+        elif "\u0900" <= c <= "\u097f":
+            devanagari_count += 1
 
     total = max(len(sample), 1)
 
