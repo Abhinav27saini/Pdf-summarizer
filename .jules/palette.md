@@ -1,0 +1,3 @@
+## 2026-08-16 - Dynamic Aria-Labels and InnerHTML Preservation
+**Learning:** When adding accessibility to elements with dynamically changing text (like a 'Copy' button that changes to 'Copied!'), setting a static `aria-label` overrides the dynamic text for screen readers. Furthermore, modifying `innerText` via JS wipes out embedded accessibility tags (like `<span aria-hidden="true">` on decorative emojis).
+**Action:** Rely on the element's native text content for dynamic buttons, hide decorative emojis using `<span aria-hidden="true">`, and update state via `innerHTML` instead of `innerText` to ensure the a11y tags are preserved during transitions.
