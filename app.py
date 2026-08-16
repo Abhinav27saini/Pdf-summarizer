@@ -726,7 +726,7 @@ def render_sidebar():
         st.markdown("<hr style='border-color:rgba(108,99,255,0.2);margin:0.5rem 0 1.25rem'/>", unsafe_allow_html=True)
 
         # API Key
-        api_key_env = os.getenv("OPENAI_API_KEY", "")
+        api_key_env = st.session_state.get("OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY", "")
         api_key_input = st.text_input(
             "🔑 OpenAI API Key",
             value=api_key_env if api_key_env else "",
@@ -734,7 +734,7 @@ def render_sidebar():
             help="Enter your OpenAI API key. Also configurable via .env file.",
         )
         if api_key_input:
-            os.environ["OPENAI_API_KEY"] = api_key_input
+            st.session_state["OPENAI_API_KEY"] = api_key_input
 
         st.markdown("<br/>", unsafe_allow_html=True)
 
@@ -819,7 +819,7 @@ def render_sidebar():
 # Main processing pipeline (direct mode)
 # ---------------------------------------------------------------------------
 
-def process_pdf_direct(file_bytes: bytes, filename: str, model: str, length: str, language: str, use_ocr: bool) -> Dict[str, Any]:
+def process_pdf_direct(file_bytes: bytes, filename: str, model: str, length: str, language: str, use_ocr: bool, api_key: str) -> Dict[str, Any]:
     """Process PDF directly in-process (no API server needed)."""
     from utils.file_utils import save_temp_file, delete_temp_file, compute_file_hash
     from services.pdf_service import extract_pdf_text
@@ -854,6 +854,7 @@ def process_pdf_direct(file_bytes: bytes, filename: str, model: str, length: str
                 length=length,
                 language=language,
                 model=model,
+                api_key=api_key,
             )
         )
 
@@ -885,16 +886,21 @@ def process_pdf_direct(file_bytes: bytes, filename: str, model: str, length: str
         delete_temp_file(temp_path)
 
 
-def process_pdf_via_api(file_bytes: bytes, filename: str, model: str, length: str, language: str, use_ocr: bool) -> Dict[str, Any]:
+def process_pdf_via_api(file_bytes: bytes, filename: str, model: str, length: str, language: str, use_ocr: bool, api_key: str) -> Dict[str, Any]:
     """Process PDF by calling the FastAPI backend."""
     import requests
 
     api_base = os.getenv("API_BASE_URL", "http://localhost:8000")
     url = f"{api_base}/api/summarize"
 
+    headers = {}
+    if api_key:
+        headers["Authorization"] = f"Bearer {api_key}"
+
     try:
         response = requests.post(
             url,
+            headers=headers,
             files={"file": (filename, io.BytesIO(file_bytes), "application/pdf")},
             data={
                 "length": length,
@@ -1072,7 +1078,7 @@ def _copy_button(key: str, text: str):
 # Chat with PDF panel
 # ---------------------------------------------------------------------------
 
-def render_chat(extracted_text: str, model: str):
+def render_chat(extracted_text: str, model: str, api_key: str):
     """Render the Chat with PDF interface."""
     from services.summarization_service import chat_with_pdf
 
@@ -1135,6 +1141,7 @@ def render_chat(extracted_text: str, model: str):
                         context=extracted_text,
                         conversation_history=history,
                         model=model,
+                        api_key=api_key,
                     )
                 )
                 st.session_state.chat_history.append({"role": "assistant", "content": answer})
@@ -1177,7 +1184,8 @@ def main():
     """, unsafe_allow_html=True)
 
     # API key check
-    if not os.getenv("OPENAI_API_KEY", ""):
+    api_key = st.session_state.get("OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY", "")
+    if not api_key:
         st.error(
             "🔑 **OpenAI API Key Required** — Enter your API key in the sidebar to enable AI summaries. "
             "Get one at [platform.openai.com](https://platform.openai.com/api-keys)."
@@ -1230,7 +1238,7 @@ def main():
 
         # Trigger summarization
         if summarize_clicked:
-            if not os.getenv("OPENAI_API_KEY", ""):
+            if not api_key:
                 st.error("❌ Please enter your OpenAI API Key in the sidebar first.")
                 return
 
@@ -1250,9 +1258,9 @@ def main():
 
                     # Process
                     if st.session_state.api_mode == "api":
-                        result = process_pdf_via_api(file_bytes, uploaded_file.name, model, length, language, use_ocr)
+                        result = process_pdf_via_api(file_bytes, uploaded_file.name, model, length, language, use_ocr, api_key)
                     else:
-                        result = process_pdf_direct(file_bytes, uploaded_file.name, model, length, language, use_ocr)
+                        result = process_pdf_direct(file_bytes, uploaded_file.name, model, length, language, use_ocr, api_key)
 
                     progress.progress(90)
                     st.write("✨ Generating structured summaries...")
@@ -1301,7 +1309,7 @@ def main():
             st.session_state.show_chat = show_chat
 
             if show_chat:
-                render_chat(st.session_state.extracted_text, model)
+                render_chat(st.session_state.extracted_text, model, api_key)
         else:
             st.info("ℹ️ Chat with PDF requires the document text. Re-process in Direct mode to enable it.")
 
