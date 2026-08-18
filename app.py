@@ -28,6 +28,7 @@ import datetime
 import logging
 import io
 import hashlib
+import html
 from typing import Dict, Any, List, Optional
 
 import streamlit as st
@@ -1204,7 +1205,7 @@ def main():
         # File info display
         col_info1, col_info2, col_info3, col_btn = st.columns([2, 1, 1, 1])
         with col_info1:
-            st.markdown(f"**📄 {uploaded_file.name}**", unsafe_allow_html=True)
+            st.markdown(f"**📄 {html.escape(uploaded_file.name)}**", unsafe_allow_html=True)
         with col_info2:
             st.caption(f"📦 {file_size_mb:.2f} MB")
         with col_info3:
